@@ -230,6 +230,29 @@ bag.add(rbox(0.24,0.40,0.14,0.058,[-0.17,0,0.40],P.rattan()));
   bag.add(tubeFrom(pts,0.008,P.leather(),140,true)); }
 for(const s of [-1,1]) bag.add(path([[-0.24,s*0.19,0.47],[-0.21,s*0.235,0.51],[-0.17,s*YS,0.51]],0.0065,P.leather(),14));
 for(const s of [-1,1]) bag.add(path([[-0.10,s*0.19,0.47],[-0.13,s*0.235,0.51],[-0.17,s*YS,0.51]],0.0065,P.leather(),14));
+// clip-on caddy on the grandparent side of the basket: a leather cup sleeve with a travel mug, and a key hook
+const HOLD_X = -0.296;   // just behind the basket's rear face
+{ const caddy = new THREE.Group();
+  // cup holder: leather strap over the rim, open sleeve, wooden base
+  const CX = HOLD_X-0.04, CY = 0.105, CB = 0.395, CH = 0.07, CR = 0.037;
+  caddy.add(rbox(0.05,0.05,0.018,0.008,[HOLD_X-0.012,CY,0.468],P.leather()));
+  caddy.add(rbox(0.012,0.05,0.07,0.005,[HOLD_X-0.004,CY,0.44],P.leather()));
+  const sleeveGeo = new THREE.CylinderGeometry(CR,CR*0.94,CH,40,1,true).rotateX(Math.PI/2);
+  const cup = mesh(sleeveGeo, P.leather()); cup.material.side = THREE.DoubleSide; cup.position.set(CX,CY,CB+CH/2); caddy.add(cup);
+  const lip = mesh(new THREE.TorusGeometry(CR,0.004,10,48), P.shell()); lip.position.set(CX,CY,CB+CH); caddy.add(lip);
+  caddy.add(disc(CR*0.94,0.008,[CX,CY,CB],P.wood()).rotateX(Math.PI/2));
+  // travel mug inside it
+  const mug = mesh(new THREE.CylinderGeometry(0.031,0.028,0.105,36).rotateX(Math.PI/2), P.pebble()); mug.position.set(CX,CY,CB+0.004+0.0525); caddy.add(mug);
+  const lid = mesh(new THREE.CylinderGeometry(0.032,0.032,0.014,36).rotateX(Math.PI/2), P.shell()); lid.position.set(CX,CY,CB+0.116); caddy.add(lid);
+  caddy.add(pebble(0.009,0.016,0.004,[CX-0.012,CY,CB+0.124],P.wood()));
+  // key hook: leather tab, ring, beech fob and two keys
+  const KY = -0.105;
+  caddy.add(rbox(0.012,0.03,0.05,0.005,[HOLD_X-0.004,KY,0.44],P.leather()));
+  const hook = mesh(new THREE.TorusGeometry(0.012,0.0025,10,32,Math.PI*1.4).rotateY(Math.PI/2).rotateX(-Math.PI*0.2), P.frame()); hook.position.set(HOLD_X-0.016,KY,0.414); caddy.add(hook);
+  const ringK = mesh(new THREE.TorusGeometry(0.011,0.0018,8,28).rotateY(Math.PI/2), P.frame()); ringK.position.set(HOLD_X-0.018,KY,0.395); caddy.add(ringK);
+  caddy.add(pebble(0.006,0.013,0.02,[HOLD_X-0.019,KY-0.008,0.37],P.wood()));
+  for(const [dy,ang] of [[0.006,0.25],[0.012,-0.15]]){ const k = rbox(0.003,0.011,0.034,0.0012,[0,0,0],P.frame()); k.position.set(HOLD_X-0.019,KY+dy,0.372); k.rotation.x = ang; caddy.add(k); }
+  bag.add(caddy); }
 rear.add(bag);
 
 // ---------- carrycot: a deep cocooning pod ----------
@@ -415,6 +438,7 @@ const L = [
   {html:'Basket and brace move up<small>open floor, nothing to trip on</small>', at:()=>V(-0.33,0.3,0.68).add(rear.position), show:t=>seg(t,.85,1)},
   {html:'Frame extends<small>93 → 113 cm wheelbase</small>', at:()=>V(0,-YS-0.02,HUB+0.06), show:t=>seg(t,.85,1)},
   {html:'Toddler grip flips up<small>about 49 cm</small>', at:()=>V(0.3+TG_ARM[0],0.12,0.285+TG_ARM[1]+0.08).add(front.position), show:t=>seg(t,.85,1)},
+  {html:'Cup and key holder<small>clips to the basket, within reach</small>', at:()=>V(HOLD_X-0.04,0.105,0.53).add(bag.position).add(rear.position), show:t=>seg(t,.85,1)},
 ].map(l=>{const d=document.createElement('div');d.className='lbl';d.innerHTML=l.html;labelsEl.appendChild(d);return {...l,el:d}});
 let showLabels = true;
 const pv = new THREE.Vector3();
@@ -433,7 +457,7 @@ const MODES = {
     desc:'A pram that feels like a walker. The grandparent holds two cushioned grips at walker height with a brake under each hand. The baby lies high in a deep, quilted carrycot facing the grandparent, with the canopy over their head at the front.',
     dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Carrycot height','56–72 cm'],['Target weight','under 8 kg'],
       ['grp','Materials'],['Frame','carbon, matte champagne finish'],['Frame sleeves','soft-touch, padded braces'],['Carrycot','linen-look weave, bouclé liner'],['Grips','vegan leather, beech ends'],['Basket','woven rattan']],
-    feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
+    feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','A clip-on cup and key holder on the basket, within reach of the grips','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
 
   walk:{pill:'Walk-inside mode · toddler 12–36 months',title:'Walk-inside mode',
     desc:'Lift off the carrycot. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',

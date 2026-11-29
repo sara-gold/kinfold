@@ -167,6 +167,29 @@ bag.add(rbox(0.24,0.40,0.14,0.058,[-0.17,0,0.40],P.rattan()));
   bag.add(tubeFrom(pts,0.008,P.leather(),140,true)); }
 for(const s of [-1,1]){ bag.add(path([[-0.24,s*0.19,0.47],[-0.21,s*0.235,0.51],[-0.17,s*YS,0.51]],0.0065,P.leather(),14));
   bag.add(path([[-0.10,s*0.19,0.47],[-0.13,s*0.235,0.51],[-0.17,s*YS,0.51]],0.0065,P.leather(),14)); }
+// clip-on caddy on the grandparent side of the basket: a leather cup sleeve with a travel mug, and a key hook
+const HOLD_X = -0.296;   // just behind the basket's rear face
+{ const caddy = new THREE.Group();
+  // cup holder: leather strap over the rim, open sleeve, wooden base
+  const CX = HOLD_X-0.04, CY = 0.105, CB = 0.395, CH = 0.07, CR = 0.037;
+  caddy.add(rbox(0.05,0.05,0.018,0.008,[HOLD_X-0.012,CY,0.468],P.leather()));
+  caddy.add(rbox(0.012,0.05,0.07,0.005,[HOLD_X-0.004,CY,0.44],P.leather()));
+  const sleeveGeo = new THREE.CylinderGeometry(CR,CR*0.94,CH,40,1,true).rotateX(Math.PI/2);
+  const cup = mesh(sleeveGeo, P.leather()); cup.material.side = THREE.DoubleSide; cup.position.set(CX,CY,CB+CH/2); caddy.add(cup);
+  const lip = mesh(new THREE.TorusGeometry(CR,0.004,10,48), P.shell()); lip.position.set(CX,CY,CB+CH); caddy.add(lip);
+  caddy.add(disc(CR*0.94,0.008,[CX,CY,CB],P.wood()).rotateX(Math.PI/2));
+  // travel mug inside it
+  const mug = mesh(new THREE.CylinderGeometry(0.031,0.028,0.105,36).rotateX(Math.PI/2), P.pebble()); mug.position.set(CX,CY,CB+0.004+0.0525); caddy.add(mug);
+  const lid = mesh(new THREE.CylinderGeometry(0.032,0.032,0.014,36).rotateX(Math.PI/2), P.shell()); lid.position.set(CX,CY,CB+0.116); caddy.add(lid);
+  caddy.add(pebble(0.009,0.016,0.004,[CX-0.012,CY,CB+0.124],P.wood()));
+  // key hook: leather tab, ring, beech fob and two keys
+  const KY = -0.105;
+  caddy.add(rbox(0.012,0.03,0.05,0.005,[HOLD_X-0.004,KY,0.44],P.leather()));
+  const hook = mesh(new THREE.TorusGeometry(0.012,0.0025,10,32,Math.PI*1.4).rotateY(Math.PI/2).rotateX(-Math.PI*0.2), P.frame()); hook.position.set(HOLD_X-0.016,KY,0.414); caddy.add(hook);
+  const ringK = mesh(new THREE.TorusGeometry(0.011,0.0018,8,28).rotateY(Math.PI/2), P.frame()); ringK.position.set(HOLD_X-0.018,KY,0.395); caddy.add(ringK);
+  caddy.add(pebble(0.006,0.013,0.02,[HOLD_X-0.019,KY-0.008,0.37],P.wood()));
+  for(const [dy,ang] of [[0.006,0.25],[0.012,-0.15]]){ const k = rbox(0.003,0.011,0.034,0.0012,[0,0,0],P.frame()); k.position.set(HOLD_X-0.019,KY+dy,0.372); k.rotation.x = ang; caddy.add(k); }
+  bag.add(caddy); }
 rear.add(bag);
 
 // ---------- carrycot ----------

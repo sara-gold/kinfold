@@ -20,7 +20,8 @@ window.CHAPTERS = [
   points:[
    ['Speed cap on downhills.','Wheel sensors and a brake controller are designed to limit speed on slopes, so a hill never pulls Kinfold away.',1],
    ['Wide, low stance.','In simulation, heavy lean on the handle never pushed this frame past its stability limit.',0],
-   ['No screens.','Two soft buttons and a warm light. Padded sleeves make every edge soft to knees and little hands.',0]],
+   ['No screens.','Two soft buttons and a warm light. Padded sleeves make every edge soft to knees and little hands.',0],
+   ['Hands free.','A clip-on holder on the basket keeps a drink and keys within reach, so both hands stay on the grips.',0]],
   chips:['93 cm wheelbase','66 cm track']},
  {label:'It grows up', title:'Then it becomes a walker you share',
   intro:'Once the baby walks, the carrycot lifts off and the frame lengthens. Same four wheels, no extra parts.',
