@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence · Kinfold</title>
+<meta name="description" content="How Kinfold was modeled and stress-tested in a physics simulation, and what comes next.">
+<meta property="og:title" content="Evidence · Kinfold">
+<meta property="og:description" content="How Kinfold was modeled and stress-tested in a physics simulation, and what comes next.">
+<meta name="theme-color" content="#f3ede5">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500;9..144,600,100&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="site-nav" aria-label="Main"><div class="in">
+  <a class="logo" href="index.html">kinfold</a>
+  <a href="design.html">How it works</a>
+  <a href="evidence.html" aria-current="page">Evidence</a>
+  <a href="about.html">About</a>
+  <a class="btn primary" href="viewer.html">Explore in 3D</a>
+</div></nav>
+<main id="content">
+  <header class="page-head"><div class="in">
+    <span class="eyebrow">Evidence</span>
+    <h1>Modeled and stress-tested before it's built</h1>
+    <p class="lead">We designed the chassis in a physics simulation that tests infant loads, caregiver forces, slopes and braking, including failure cases, not just ideal ones.</p>
+  </div></header>
+
+  <section class="band"><div class="in">
+    <div class="stats">
+      <div class="stat"><strong>0%</strong><span>stability-limit crossings under heavy downward lean in simulation, vs 76.2% for a standard stroller</span></div>
+      <div class="stat"><strong>3</strong><span>chassis architectures compared: fixed, telescoping and detachable</span></div>
+      <div class="stat"><strong>62%</strong><span>less upright bending than our previous frame, after adding braced A-frame geometry</span></div>
+      <div class="stat"><strong>107</strong><span>automated tests passing, with 38 quantitative claims checked against results</span></div>
+    </div>
+    <p class="honest"><b>Concept stage.</b> All results so far are computational, and the model shown is a design render. The stability simulations haven't yet included a toddler walking inside the frame. Expert safety review comes before any testing with people or babies.</p>
+  </div></section>
+
+  <section class="band alt"><div class="in">
+    <div class="intro">
+      <h2>What we simulate</h2>
+      <p class="lead">Every design change is checked against the same set of loads and situations.</p>
+    </div>
+    <div class="grid2">
+      <div class="box"><h3>Loads</h3><ul><li>Infant weight in the carrycot</li><li>Caregiver forces through the grips, including heavy downward lean</li></ul></div>
+      <div class="box"><h3>Situations</h3><ul><li>Slopes, uphill and down</li><li>Braking</li><li>Failure cases, not just ideal ones</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="in">
+    <div class="intro"><h2>What comes next</h2></div>
+    <ol class="timeline">
+      <li class="done"><div><small>Done</small><b>Computational design</b><span>Chassis architectures compared and optimized in simulation; indoor and outdoor wheelbases chosen.</span></div></li>
+      <li><div><small>Next</small><b>Build an instrumented frame</b><span>An unloaded frame built in a university makerspace and measured against the simulation.</span></div></li>
+      <li><div><small>Then</small><b>Expert safety review</b><span>Independent review before any testing with people or babies.</span></div></li>
+      <li><div><small>Later</small><b>Testing with families</b><span>Only after the frame and the review give us confidence.</span></div></li>
+    </ol>
+  </div></section>
+</main>
+<footer class="site-foot"><div class="in">
+  <span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span>
+  <nav aria-label="Footer"><a href="index.html">Tour</a><a href="design.html">How it works</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="viewer.html">3D viewer</a></nav>
+</div></footer>
+</body>
+</html>

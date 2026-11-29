@@ -1,0 +1,115 @@
+/* Kinfold site styles.
+   VOICE: tender and calm; a grandparent and a baby, not a gadget.
+   COLOUR and TYPE: oat, warm brown and sky blue; Fraunces soft display, Nunito body. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3ede5,#1f1a17);--surface:light-dark(#fbf8f4,#28221e);--ink:light-dark(#3e342d,#efe6dc);--sub:light-dark(#7c6e63,#b5a698);
+  --line:light-dark(#e7ddd1,#3b322c);--brand:light-dark(#8a7465,#c8b3a2);--brand-ink:light-dark(#fffaf5,#231c18);
+  --sky:light-dark(#c8dbe7,#9dbdd1);--sky-ink:light-dark(#2f4350,#172530);--deep:light-dark(#4f6a7a,#c4d9e6);
+  --wood:light-dark(#e2c79f,#cdb08a);--stage:light-dark(#ebe2d6,#221c18);
+  --pad:max(5vw,16px);--max:1240px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1}
+h3{font-size:clamp(22px,2.4vw,28px);line-height:1.15}
+p{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;z-index:20;background:var(--surface);padding:8px 14px;border-radius:10px}
+.skip:focus{left:8px}
+
+/* ---------- navigation ---------- */
+.site-nav{position:fixed;top:0;left:0;right:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.site-nav .in{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:12px var(--pad)}
+.logo{font-weight:800;font-size:21px;text-decoration:none;letter-spacing:-.02em;margin-right:auto}
+.site-nav a:not(.logo):not(.btn){text-decoration:none;font-weight:700;font-size:14px;color:var(--sub)}
+.site-nav a:not(.logo):not(.btn):hover,.site-nav a[aria-current=page]{color:var(--ink)}
+.site-nav a[aria-current=page]:not(.btn){text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:6px}
+.site-nav .btn{min-height:38px;padding:7px 16px;font-size:14px}
+@media(max-width:700px){.site-nav .in{gap:4px 16px}.site-nav .logo{flex-basis:100%}.site-nav .btn{margin-left:auto}}
+
+/* ---------- buttons, tags ---------- */
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:100px;font:800 15px Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.soft{background:var(--sky);color:var(--sky-ink)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.lead{font-size:17px;color:var(--sub)}
+.eyebrow{font-weight:800;color:var(--brand);font-size:14px}
+.tag{justify-self:start;font-size:13px;font-weight:800;border-radius:100px;padding:3px 11px;background:var(--line);color:var(--ink)}
+.tag.plus{background:var(--sky);color:var(--sky-ink)}
+.spec{display:flex;gap:8px;flex-wrap:wrap}
+.spec span{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--bg)}
+
+/* ---------- inner pages ---------- */
+.page-head{padding:clamp(110px,14vw,160px) var(--pad) clamp(30px,5vw,60px);background:radial-gradient(120% 120% at 70% 0%,var(--surface),var(--bg))}
+.page-head .in{max-width:var(--max);margin:0 auto;display:grid;gap:14px;max-width:min(var(--max),820px);margin-left:max(0px,calc((100% - var(--max))/2))}
+.band{position:relative;background:var(--bg);padding:clamp(40px,6vw,90px) var(--pad);border-top:1px solid var(--line)}
+.band.alt{background:var(--surface)}
+.band .in{max-width:var(--max);margin:0 auto;display:grid;gap:22px}
+.band .intro{display:grid;gap:10px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 24px;display:grid;gap:10px;align-content:start}
+.band.alt .box{background:var(--bg)}
+.box p,.box li{color:var(--sub)}
+.box ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.mode-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dims{display:grid;margin-top:4px}
+.dims div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.dims b{font-variant-numeric:tabular-nums;text-align:right}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--sky-ink);font:800 17px Nunito,sans-serif}
+.steps b{display:block}
+.steps span{color:var(--sub)}
+
+/* comparison table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+thead th{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px}
+tbody th{font-weight:700}
+td.c,th.c{text-align:center;width:17%}
+th.k,td.k{background:color-mix(in srgb,var(--sky) 28%,transparent)}
+.yes{color:var(--deep);font-weight:800}.no{color:var(--sub)}
+.note{font-size:14px;color:var(--sub);max-width:70ch}
+
+/* evidence */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:6px;align-content:start}
+.stat strong{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,4vw,44px);line-height:1}
+.stat span{color:var(--sub);font-size:15px}
+.honest{background:color-mix(in srgb,var(--wood) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--wood) 60%,var(--line));border-radius:18px;padding:16px 18px;font-size:15px;max-width:80ch}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:22px 1fr;gap:16px;padding-bottom:22px;position:relative}
+.timeline li::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--brand);background:var(--bg);margin-top:5px;position:relative;z-index:1}
+.timeline li::after{content:"";position:absolute;left:6px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline li.done::before{background:var(--brand)}
+.timeline b{display:block}
+.timeline span{color:var(--sub)}
+.timeline small{font-weight:800;color:var(--brand);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* faq */
+.faq{display:grid;gap:10px;max-width:80ch}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 20px}
+.faq summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--brand)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--sub);padding-bottom:16px}
+
+.close .in{justify-items:center;text-align:center}
+.site-foot{position:relative;background:var(--bg);border-top:1px solid var(--line);padding:26px var(--pad);font-size:14px;color:var(--sub)}
+.site-foot .in{max-width:var(--max);margin:0 auto;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.site-foot nav{display:flex;gap:16px;flex-wrap:wrap}
+.site-foot a{text-decoration:none;font-weight:700}
+.site-foot a:hover{color:var(--ink)}
+
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:15px}thead th{font-size:17px}h3{font-size:22px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

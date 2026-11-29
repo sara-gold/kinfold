@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D viewer · Kinfold</title>
+<meta name="description" content="Rotate the Kinfold model, play its transformation from stroller to walk-inside frame, and try five colorways.">
+<meta property="og:title" content="3D viewer · Kinfold">
+<meta property="og:description" content="Rotate the Kinfold model, play its transformation from stroller to walk-inside frame, and try five colorways.">
+<meta name="theme-color" content="#f3ede5">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500;9..144,600,100&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/viewer.css">
+</head>
+<body class="viewer-page">
+<a class="skip" href="#content">Skip to content</a>
+<nav class="site-nav" aria-label="Main"><div class="in">
+  <a class="logo" href="index.html">kinfold</a>
+  <a href="design.html">How it works</a>
+  <a href="evidence.html">Evidence</a>
+  <a href="about.html">About</a>
+  <a class="btn primary" href="viewer.html" aria-current="page">Explore in 3D</a>
+</div></nav>
+<main id="content" class="viewer-main">
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="word">kinfold</span>Stroller to walk-inside</div>
+    <h1>One gentle frame, from first naps to first steps</h1>
+    <p class="lead">When the baby can walk, the carrycot lifts off and the frame lengthens from its 93 cm indoor wheelbase to its 113 cm outdoor one. The toddler then walks inside the frame, in front of the grandparent. A sensor in the handlebar watches the toddler's space and brakes if they stop, stumble or let go.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Mode">
+          <button class="tab" id="tabStroller" aria-pressed="true">Stroller mode</button>
+          <button class="tab" id="tabWalk" aria-pressed="false">Walk-inside mode</button>
+        </div>
+        <button class="play" id="play">Play transformation</button>
+      </div>
+      <div class="scrub">
+        <span>Stroller</span>
+        <input type="range" id="t" min="0" max="1000" value="0" aria-label="Transformation progress">
+        <span>Walk inside</span>
+      </div>
+      <div class="stage" id="stage">
+        <div class="labels" id="labels"></div>
+        <div class="stagebar">
+          <div class="chips" role="group" aria-label="Colorway" id="chips"></div>
+          <div class="right">
+            <button class="toggle view" id="vHero" aria-pressed="true">¾ front</button>
+            <button class="toggle view" id="vSide" aria-pressed="false">Side</button>
+            <button class="toggle" id="sceneToggle" aria-pressed="false">Show nursery</button>
+            <button class="toggle" id="lblToggle" aria-pressed="true">Hide labels</button>
+          </div>
+        </div>
+      </div>
+      <div class="foot">Drag to rotate · scroll or pinch to zoom · Wheelbases (93 cm and 113 cm), track and handle height match the P00036 indoor and outdoor CAD. Styling, materials, accessories and the walk-inside parts are illustrative.</div>
+    </section>
+
+    <aside class="panel side" aria-live="polite">
+      <div class="pill" id="pill"></div>
+      <h2 id="title"></h2>
+      <p class="desc" id="desc"></p>
+      <div class="dims" id="dims"></div>
+      <ul class="feats" id="feats"></ul>
+      <div class="warning"><b>Concept render.</b> This shows a design direction, not an engineered product. The frame, fabrics, carrycot, accessories, toddler grip, sensor and moving brace are styled by hand, and the weight is a target, not a measurement. The two wheelbases come from our optimization, but the stability simulations haven't yet included a toddler walking inside the frame.</div>
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="site-foot"><div class="in">
+  <span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span>
+  <nav aria-label="Footer"><a href="index.html">Tour</a><a href="design.html">How it works</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="viewer.html">3D viewer</a></nav>
+</div></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="assets/viewer.js"></script>
+</body>
+</html>
