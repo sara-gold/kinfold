@@ -298,6 +298,7 @@ const K = [
   {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
   {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0},                             // safe anywhere: side view of the stance
   {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1},                            // it grows up: walk-inside mode
+  {p:[2.45,-3.19,1.42], t:[-0.3,-0.29,0.42], m:0},                                   // evidence: back to stroller, beside the 0% vs 76% stat
 ];
 // hero toggle: preview walk-inside mode without scrolling
 let heroT = 0, heroTarget = 0;
@@ -305,7 +306,7 @@ const modeBtns = [...document.querySelectorAll('.mode')];
 modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode;
   modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
 window.kinfoldGL = true;
-const anchors = [...document.querySelectorAll('.stop')];
+const anchors = [...document.querySelectorAll('.stop'), document.getElementById('model-spot')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function targetProgress(){
   const vc = scrollY + innerHeight/2, c = anchors.map(a=>{ const r=a.getBoundingClientRect(); return r.top+scrollY+r.height/2; });
@@ -317,6 +318,8 @@ const smooth = x => x*x*(3-2*x), A3 = (a,b,k)=>[a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a
 // each key as an orbit around its look-at point, so moves swing around the stroller instead of through it
 const sph = k => { const d=[k.p[0]-k.t[0],k.p[1]-k.t[1],k.p[2]-k.t[2]], r=Math.hypot(...d); return {r, az:Math.atan2(d[1],d[0]), el:Math.asin(d[2]/r)}; };
 K.forEach(k=>k.s=sph(k));
+// the last stop sits beside the evidence text on wide screens and centered on phones
+const LAST = {wide:K[K.length-1], narrow:{p:[2.5,-2.9,1.3], t:[0,0,0.42], m:0}}; LAST.narrow.s = sph(LAST.narrow);
 let cur = targetProgress(), lastMode = -1, lookAt = V(0,0,0.42), last = performance.now();
 function frame(now){
   const dt = Math.min(0.1,(now-last)/1000); last = now;
@@ -347,6 +350,7 @@ function resize(){
   camera.aspect = w/h; camera.fov = w<600 ? 52 : w<900 ? 44 : 34;
   if(w>900) camera.setViewOffset(w,h,-w*0.17,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
   camera.updateProjectionMatrix();
+  K[K.length-1] = w>900 ? LAST.wide : LAST.narrow;
 }
 function applyTheme(){
   const dark = getComputedStyle(document.body).color.match(/\d+/g).slice(0,3).reduce((s,v)=>s+ +v,0) > 380;
