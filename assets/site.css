@@ -1,6 +1,6 @@
 /* Kinfold site styles.
    VOICE: tender and calm; a grandparent and a baby, not a gadget.
-   COLOUR and TYPE: oat, warm brown and sky blue; Fraunces soft display, Nunito body.
+   COLOUR and TYPE: oat and warm brown; sky blue marks robotics only. Fraunces (low SOFT, sharper) for H1/H2 and numbers, Nunito for everything else.
    SHAPE: small radii (6-12px) for surfaces and buttons; full pills only for toggles and tags. Flat surfaces, no shadows. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f3ede5,#1f1a17);--surface:light-dark(#fbf8f4,#28221e);--ink:light-dark(#3e342d,#efe6dc);--sub:light-dark(#5f534a,#c2b4a6);
@@ -12,10 +12,12 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+h1,h2{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 20;font-optical-sizing:auto;font-weight:620;letter-spacing:-.02em}
+h3{font-family:Nunito,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
 h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1}
-h3{font-size:clamp(22px,2.4vw,28px);line-height:1.15}
+h3{font-size:clamp(19px,1.8vw,22px);line-height:1.25}
 p{margin:0}
 a{color:inherit}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
@@ -36,7 +38,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:10px;font:800 15px Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .btn.primary{background:var(--cta);color:var(--cta-ink)}
 .btn.primary:hover{background:color-mix(in srgb,var(--cta) 88%,#000)}
-.btn.soft{background:var(--sky);color:var(--sky-ink)}
+.btn.soft{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .lead{font-size:18px;color:var(--sub)}
 .eyebrow{font-weight:800;color:var(--brand-text);font-size:14px}
@@ -73,10 +75,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 table{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}
 th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-thead th{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px}
+thead th{font-weight:800;font-size:16px}
 tbody th{font-weight:700}
 td.c,th.c{text-align:center;width:17%}
-th.k,td.k{background:color-mix(in srgb,var(--sky) 28%,transparent)}
+th.k,td.k{background:color-mix(in srgb,var(--wood) 22%,transparent)}
 .yes{color:var(--deep);font-weight:800}.no{color:var(--sub)}
 .note{font-size:14px;color:var(--sub);max-width:70ch}
 
@@ -113,7 +115,7 @@ th.k,td.k{background:color-mix(in srgb,var(--sky) 28%,transparent)}
 .site-foot a:hover{color:var(--ink)}
 
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
-@media(max-width:600px){table{font-size:15px}thead th{font-size:17px}h3{font-size:22px}}
+@media(max-width:600px){table{font-size:15px}thead th{font-size:15px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* headline comparison stat (evidence page) */
 .headline-stat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -128,3 +130,16 @@ th.k,td.k{background:color-mix(in srgb,var(--sky) 28%,transparent)}
 .status{font-size:14px;color:var(--sub);border-left:3px solid var(--wood);padding-left:10px}
 .text-link{font-weight:800;color:var(--ink);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:5px}
 .text-link:hover{text-decoration-color:var(--ink)}
+
+/* section variety: split bands, plain rows and lists instead of card grids, tighter minor bands */
+.band.tight{padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(28px,4vw,48px)}
+.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;column-gap:clamp(24px,5vw,72px)}
+.rows{display:grid;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 40px;padding:20px 0;border-bottom:1px solid var(--line)}
+.row p{color:var(--sub);max-width:62ch}
+.row h3 .tag{font-size:11px;padding:1px 8px;vertical-align:3px;margin-left:6px}
+.row.robotic h3{box-shadow:inset 3px 0 0 var(--sky);padding-left:12px}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;max-width:900px}
+.lists h3{margin-bottom:8px}
+.lists ul{margin:0;padding-left:18px;color:var(--sub);display:grid;gap:4px}
+@media(max-width:900px){.split,.row,.lists{grid-template-columns:1fr}}
