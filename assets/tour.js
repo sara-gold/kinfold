@@ -346,7 +346,9 @@ const LAST = {wide:K[K.length-1], narrow:{p:[2.5,-2.9,1.3], t:[0,0,0.42], m:0}};
 let cur = targetProgress(), lastMode = -1, lookAt = V(0,0,0.42), last = performance.now();
 function frame(now){
   const dt = Math.min(0.1,(now-last)/1000); last = now;
-  const tgt = targetProgress(); cur += (tgt-cur)*(reduce ? 1 : 1-Math.exp(-dt*4.5));
+  const tgt = targetProgress();
+  // reduced motion: jump straight to the nearest chapter's view instead of flying between them
+  if(reduce) cur = Math.round(tgt); else cur += (tgt-cur)*(1-Math.exp(-dt*4.5));
   const i = Math.min(K.length-2, Math.floor(cur)), f = smooth(Math.min(1,Math.max(0,cur-i))), a = K[i], b = K[i+1];
   lookAt.set(...A3(a.t,b.t,f));
   let daz = b.s.az-a.s.az; if(daz>Math.PI) daz-=2*Math.PI; if(daz<-Math.PI) daz+=2*Math.PI;

@@ -505,7 +505,7 @@ function animateTo(target,dur=3400){
 slider.addEventListener('input',()=>{anim=null;setT(slider.value/1000)});
 tabS.onclick=()=>animateTo(0); tabW.onclick=()=>animateTo(1);
 playBtn.onclick=()=>{ if(T>0.99) setT(0); animateTo(1); };
-function applyTheme(){ const dark = css('--bg').toLowerCase()==='#1f1a17'; shadowCatcher.material.opacity = dark ? .4 : .11; contact.material.opacity = dark ? .55 : .32; }
+function applyTheme(){ const dark = getComputedStyle(document.body).color.match(/\d+/g).slice(0,3).reduce((t,v)=>t+ +v,0) > 380; shadowCatcher.material.opacity = dark ? .4 : .11; contact.material.opacity = dark ? .55 : .32; }
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
