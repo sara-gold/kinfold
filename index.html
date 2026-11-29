@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kinfold · One gentle frame, from first naps to first steps</title>
-<meta name="description" content="Kinfold is a robotic stroller that lets grandparents who need a little steadying take their grandchild out on their own.">
-<meta property="og:title" content="Kinfold · One gentle frame, from first naps to first steps">
-<meta property="og:description" content="Kinfold is a robotic stroller that lets grandparents who need a little steadying take their grandchild out on their own.">
+<title>Kinfold · Strollers carry babies. Walkers steady adults. Kinfold does both.</title>
+<meta name="description" content="Kinfold is a robotic stroller concept that lets grandparents walk their grandchild with confidence, then grows into a walking frame they share.">
+<meta property="og:title" content="Kinfold · Strollers carry babies. Walkers steady adults. Kinfold does both.">
+<meta property="og:description" content="Kinfold is a robotic stroller concept that lets grandparents walk their grandchild with confidence, then grows into a walking frame they share.">
 <meta name="theme-color" content="#f3ede5">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 </head>
 <body class="tour">
 <canvas id="gl" aria-label="3D model of Kinfold that moves as you scroll"></canvas>
-<div class="fallback" id="fallback">The 3D model couldn't load in this browser, but every feature is described below.</div>
+<div class="fallback" id="fallback"><p>The 3D model couldn't load here, but everything Kinfold does is described on this page.</p></div>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="site-nav" aria-label="Main"><div class="in">
   <a class="logo" href="index.html">kinfold</a>
@@ -26,27 +26,39 @@
   <a href="about.html">About</a>
   <a class="btn primary" href="viewer.html">Explore in 3D</a>
 </div></nav>
-<div class="rail" id="rail" aria-label="Feature progress"></div>
 
 <main id="content">
   <section class="stop hero on" id="top" data-k="0"><div class="wrap"><div class="card">
-    <h1>One gentle frame, from first naps to first steps</h1>
-    <p class="lead">Kinfold is a robotic stroller. It lets grandparents who need a little steadying take their grandchild out on their own: pushing the pram today, and walking with the toddler tomorrow. The baby rides facing the grandparent, so they share every moment of the walk.</p>
-    <p class="lead">Strollers carry babies. Walkers steady adults. Until now, nothing did both.</p>
-    <div class="ctas"><a class="btn primary" href="#f0">Start the tour</a><a class="btn soft" href="design.html">How it works</a></div>
-    <p class="hint"><i></i>Scroll to walk around it</p>
+    <span class="pill">Concept · Stanford Longevity Design Challenge 2026–27</span>
+    <h1>Strollers carry babies. Walkers steady adults. Kinfold does both.</h1>
+    <p class="lead">A robotic stroller that lets grandparents walk their grandchild with confidence, then grows into a walking frame they share once the baby can walk.</p>
+    <ul class="behaviors">
+      <li><b>Let go, and it stops.</b> All four wheels brake, even without power.</li>
+      <li><b>Grips that notice.</b> Designed to stop smoothly if a hand slips.</li>
+      <li><b>Walks at your pace.</b> Designed to keep grandparent and toddler together.</li>
+    </ul>
+    <div class="modes" role="group" aria-label="Show Kinfold in">
+      <button type="button" class="mode" data-mode="0" aria-pressed="true">Stroller mode</button>
+      <button type="button" class="mode" data-mode="1" aria-pressed="false">Walk-inside mode</button>
+    </div>
+    <div class="ctas"><a class="btn primary" href="#c3">See it grow up ↓</a><a class="btn soft" href="design.html">How it works</a></div>
   </div></div></section>
   <div id="stops"></div>
 
   <section class="band" id="after-tour"><div class="in">
-    <div class="intro">
-      <h2>Stroll today. Walk together tomorrow.</h2>
-      <p class="lead">That was the walk-around. Here's where to go next.</p>
+    <div class="proof">
+      <div class="vs"><div><strong>0%</strong><span>Kinfold</span></div><i>vs</i><div><strong>76%</strong><span>standard stroller</span></div></div>
+      <div class="intro">
+        <span class="eyebrow">Evidence so far</span>
+        <h2>Leaning hard on the handle never tipped it</h2>
+        <p class="lead">In our physics simulation, heavy downward lean on the handle never pushed Kinfold past its stability limit. A standard stroller crossed that limit in 76.2% of the same cases. All results so far come from simulation.</p>
+        <div class="ctas"><a class="btn soft" href="evidence.html">See the evidence and roadmap</a></div>
+      </div>
     </div>
     <div class="grid3 next-links">
-      <a class="box" href="design.html"><span class="eyebrow">How it works</span><h3>Two modes, one frame</h3><p>How the stroller becomes a walk-inside frame, and how Kinfold compares with a stroller and a walker.</p></a>
-      <a class="box" href="evidence.html"><span class="eyebrow">Evidence</span><h3>Stress-tested in simulation</h3><p>What we've modeled so far, what the numbers say, and what we test next.</p></a>
-      <a class="box" href="viewer.html"><span class="eyebrow">3D viewer</span><h3>Rotate it yourself</h3><p>Turn the model, play the transformation and try all five colorways.</p></a>
+      <a class="box" href="design.html"><span class="eyebrow">How it works</span><h3>Two modes, one frame</h3><p>The transformation, the robotics, and how Kinfold compares with a stroller and a walker.</p></a>
+      <a class="box" href="viewer.html"><span class="eyebrow">3D viewer</span><h3>Turn it in your hands</h3><p>Switch views, scrub the transformation and try all five colorways.</p></a>
+      <a class="box" href="about.html#faq"><span class="eyebrow">Questions</span><h3>What it is, and isn't yet</h3><p>Who it's for, what's been tested, and what happens if the battery runs out.</p></a>
     </div>
   </div></section>
   <footer class="site-foot"><div class="in">
@@ -54,6 +66,7 @@
   <nav aria-label="Footer"><a href="index.html">Tour</a><a href="design.html">How it works</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="viewer.html">3D viewer</a></nav>
 </div></footer>
 </main>
+<script>setTimeout(function(){ if(!window.kinfoldGL){ document.getElementById('gl').style.display='none'; document.getElementById('fallback').style.display='grid'; } }, 9000);</script>
 <script src="assets/tour-content.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="assets/tour.js"></script>

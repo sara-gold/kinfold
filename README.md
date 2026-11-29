@@ -8,14 +8,14 @@ It's a plain static site: HTML, CSS and JavaScript with no build step. The 3D mo
 
 | File | Page |
 | --- | --- |
-| `index.html` | Home: a scroll-driven 3D tour of 14 features |
+| `index.html` | Home: hero with a stroller/walker toggle, then a scroll-driven 3D tour in four chapters |
 | `design.html` | How it works: the two modes, the transformation, the robotics and a comparison table |
 | `evidence.html` | Simulation results, what is simulated, and the roadmap |
 | `about.html` | Why Kinfold exists, the design challenge, and FAQ |
 | `viewer.html` | Interactive 3D viewer with transformation, views and five colorways |
 | `404.html` | Not-found page |
 
-Shared styles live in `assets/site.css`. Page-specific code is in `assets/tour.*` (home) and `assets/viewer.*` (3D viewer). The tour's feature text is in `assets/tour-content.js`.
+Shared styles live in `assets/site.css`. Page-specific code is in `assets/tour.*` (home) and `assets/viewer.*` (3D viewer). The tour chapters are in `assets/tour-content.js`.
 
 ## Run locally
 

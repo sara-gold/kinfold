@@ -13,6 +13,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
+window.kinfoldGL = true;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -432,12 +433,12 @@ const MODES = {
     desc:'A pram that feels like a walker. The grandparent holds two cushioned grips at walker height with a brake under each hand. The baby lies high in a deep, quilted carrycot facing the grandparent, with the canopy over their head at the front.',
     dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Carrycot height','56–72 cm'],['Target weight','under 8 kg'],
       ['grp','Materials'],['Frame','carbon, matte champagne finish'],['Frame sleeves','soft-touch, padded braces'],['Carrycot','linen-look weave, bouclé liner'],['Grips','vegan leather, beech ends'],['Basket','woven rattan']],
-    feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing sits under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
+    feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
 
   walk:{pill:'Walk-inside mode · toddler 12–36 months',title:'Walk-inside mode',
     desc:'Lift off the carrycot. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
     dims:[['Wheelbase','113.2 cm (P00036 outdoor)'],['Wheel track','66.4 cm'],['Wheels','4, same as stroller'],['Grandparent grip','84.1 cm'],['Toddler grip','about 49 cm'],['Toddler space','about 50 × 54 cm']],
-    feats:['No splitting and no extra wheels: about 1.1 m long, the size of a normal stroller','The toddler moves at the grandparent\'s pace, so neither can pull the other','A sensor under the handlebar watches the toddler\'s space and brakes if they stop, stumble or let go','The basket and rear brace move up, leaving open floor','Motor assist and grip-release brakes work the same as in stroller mode','Same chassis our stability simulations already tested']},
+    feats:['No splitting and no extra wheels: about 1.1 m long, the size of a normal stroller','The toddler moves at the grandparent\'s pace, so neither can pull the other','A sensor under the handlebar is designed to watch the toddler\'s space and brake if they stop, stumble or let go','The basket and rear brace move up, leaving open floor','Motor assist and grip-release brakes work the same as in stroller mode','Same chassis our stability simulations already tested']},
 };
 let shown='';
 function panel(t){

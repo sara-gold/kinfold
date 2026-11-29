@@ -2,15 +2,15 @@
    VOICE: tender and calm; a grandparent and a baby, not a gadget.
    COLOUR and TYPE: oat, warm brown and sky blue; Fraunces soft display, Nunito body. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f3ede5,#1f1a17);--surface:light-dark(#fbf8f4,#28221e);--ink:light-dark(#3e342d,#efe6dc);--sub:light-dark(#7c6e63,#b5a698);
-  --line:light-dark(#e7ddd1,#3b322c);--brand:light-dark(#8a7465,#c8b3a2);--brand-ink:light-dark(#fffaf5,#231c18);
+  --bg:light-dark(#f3ede5,#1f1a17);--surface:light-dark(#fbf8f4,#28221e);--ink:light-dark(#3e342d,#efe6dc);--sub:light-dark(#5f534a,#c2b4a6);
+  --line:light-dark(#e7ddd1,#3b322c);--brand:light-dark(#8a7465,#c8b3a2);--brand-ink:light-dark(#fffaf5,#231c18);--brand-text:light-dark(#6b5749,#d2bfae);
   --sky:light-dark(#c8dbe7,#9dbdd1);--sky-ink:light-dark(#2f4350,#172530);--deep:light-dark(#4f6a7a,#c4d9e6);
-  --wood:light-dark(#e2c79f,#cdb08a);--stage:light-dark(#ebe2d6,#221c18);
+  --wood:light-dark(#e2c79f,#cdb08a);--cta:light-dark(#3f5866,#c4d9e6);--cta-ink:light-dark(#ffffff,#172530);--stage:light-dark(#ebe2d6,#221c18);
   --pad:max(5vw,16px);--max:1240px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;letter-spacing:-.015em;text-wrap:balance;margin:0}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
 h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1}
@@ -29,15 +29,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .site-nav a:not(.logo):not(.btn):hover,.site-nav a[aria-current=page]{color:var(--ink)}
 .site-nav a[aria-current=page]:not(.btn){text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:6px}
 .site-nav .btn{min-height:38px;padding:7px 16px;font-size:14px}
-@media(max-width:700px){.site-nav .in{gap:4px 16px}.site-nav .logo{flex-basis:100%}.site-nav .btn{margin-left:auto}}
+@media(max-width:700px){.site-nav .in{gap:4px 16px;padding-top:8px;padding-bottom:8px}.site-nav .btn{order:1;min-height:36px;padding:6px 14px}.site-nav .in::after{content:"";flex-basis:100%;order:1}.site-nav a:not(.logo):not(.btn){order:2}}
 
 /* ---------- buttons, tags ---------- */
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:100px;font:800 15px Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer}
-.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.primary{background:var(--cta);color:var(--cta-ink)}
+.btn.primary:hover{background:color-mix(in srgb,var(--cta) 88%,#000)}
 .btn.soft{background:var(--sky);color:var(--sky-ink)}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
-.lead{font-size:17px;color:var(--sub)}
-.eyebrow{font-weight:800;color:var(--brand);font-size:14px}
+.lead{font-size:18px;color:var(--sub)}
+.eyebrow{font-weight:800;color:var(--brand-text);font-size:14px}
+.pill{justify-self:start;display:inline-block;font-size:13px;font-weight:800;border-radius:100px;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .tag{justify-self:start;font-size:13px;font-weight:800;border-radius:100px;padding:3px 11px;background:var(--line);color:var(--ink)}
 .tag.plus{background:var(--sky);color:var(--sky-ink)}
 .spec{display:flex;gap:8px;flex-wrap:wrap}
@@ -113,3 +115,12 @@ th.k,td.k{background:color-mix(in srgb,var(--sky) 28%,transparent)}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
 @media(max-width:600px){table{font-size:15px}thead th{font-size:17px}h3{font-size:22px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* headline comparison stat (evidence page) */
+.headline-stat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.headline-stat .vs,.proof .vs{display:flex;align-items:center;gap:18px;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,40px)}
+.vs div{display:grid;justify-items:center;gap:4px}
+.vs strong{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(56px,8vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+.vs div:first-child strong{color:var(--deep)}
+.vs div:last-child strong{color:var(--sub)}
+.vs span,.vs i{font-weight:800;color:var(--sub);font-style:normal}
+@media(max-width:900px){.headline-stat{grid-template-columns:1fr}}

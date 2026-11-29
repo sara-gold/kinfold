@@ -291,24 +291,20 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.034,0.041,48), ringMat), do
 const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.034,0.038,48), ringMat.clone());
 ring.renderOrder = ring2.renderOrder = dot.renderOrder = 10; beacon.add(ring, ring2, dot);
 
-// ---------- camera keys: hero, then one per feature (p: camera, t: look-at, m: mode 0→1, b: beacon) ----------
+// ---------- camera keys: hero, then one per chapter (p: camera, t: look-at, m: mode 0→1, b: beacon) ----------
 const K = [
   {p:[2.05,-2.4,1.3], t:[0,0,0.42], m:0},
-  {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},
-  {p:[-1.45,-1.15,1.05], t:[-0.4,-0.12,0.68], m:0, b:[-0.49,-0.27,0.8]},
-  {p:[-1.4,-1.0,1.45], t:[-0.38,-0.1,0.7], m:0, b:[-0.5,-0.27,0.84]},
-  {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},
-  {p:[0.95,-1.6,1.5], t:[0.02,0,0.62], m:0, b:[-0.05,-0.19,0.66]},
-  {p:[1.35,-1.15,1.6], t:[0.15,0,0.78], m:0, b:[0.26,0,0.97]},
-  {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0},
-  {p:[-1.35,-1.15,0.5], t:[-0.46,-0.26,0.16], m:0, b:[-0.4665,-0.36,0.11]},
-  {p:[-1.15,-0.4,1.4], t:[-0.44,0,0.84], m:0, b:[-0.44,0,0.87]},
-  {p:[-0.55,-1.45,0.72], t:[-0.15,0,0.4], m:0, b:[-0.17,-0.2,0.42]},
-  {p:[0.35,-2.6,0.95], t:[0,0,0.42], m:1, b:[0,-0.3,0.4]},
-  {p:[-1.35,-1.35,1.05], t:[-0.3,0,0.48], m:1, b:[-0.43,-0.15,0.6]},
-  {p:[1.45,-1.25,0.95], t:[0.26,0,0.42], m:1, b:[0.34,0,0.5]},
-  {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1, b:[-0.52,0,0.81]},
+  {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},   // steady for them: grips
+  {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
+  {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0},                             // safe anywhere: side view of the stance
+  {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1},                            // it grows up: walk-inside mode
 ];
+// hero toggle: preview walk-inside mode without scrolling
+let heroT = 0, heroTarget = 0;
+const modeBtns = [...document.querySelectorAll('.mode')];
+modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode;
+  modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
+window.kinfoldGL = true;
 const anchors = [...document.querySelectorAll('.stop')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function targetProgress(){
@@ -331,7 +327,10 @@ function frame(now){
   const r = a.s.r*Math.pow(b.s.r/a.s.r,f), az = a.s.az+daz*f, el = a.s.el+(b.s.el-a.s.el)*f, lift = Math.sin(Math.PI*f)*0.12*Math.min(1,Math.abs(daz));
   camera.position.set(lookAt.x+r*Math.cos(el+lift)*Math.cos(az), lookAt.y+r*Math.cos(el+lift)*Math.sin(az), lookAt.z+r*Math.sin(el+lift));
   camera.lookAt(lookAt);
-  const mode = a.m + (b.m-a.m)*Math.min(1,Math.max(0,(cur-i)*1.15-0.08));
+  const scrolled = a.m + (b.m-a.m)*Math.min(1,Math.max(0,(cur-i)*1.15-0.08));
+  heroT = reduce ? heroTarget : heroT + Math.sign(heroTarget-heroT)*Math.min(Math.abs(heroTarget-heroT), dt/2.6);
+  const h = Math.min(1,Math.max(0,cur));   // the hero toggle fades out as you scroll to chapter 1
+  const mode = heroT*(1-h) + scrolled*h;
   if(Math.abs(mode-lastMode) > 1e-4){ pose(mode); lastMode = mode; }
   const n = Math.round(cur), kb = K[Math.min(K.length-1,n)].b, d = Math.abs(cur-n);
   const op = kb ? Math.max(0, 1-d*3.2) : 0;
