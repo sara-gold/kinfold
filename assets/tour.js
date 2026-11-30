@@ -258,6 +258,38 @@ for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/4
   hood.add(tubeFrom(b,0.0045,P.accent(),160,true)); }
 cot.add(hood);
 
+// ---------- sit-up seat (about 6 months on): swaps with the carrycot on the same mounts, still facing the grandparent ----------
+const seat = new THREE.Group(); scene.add(seat);
+{ const SZ = 0.56;                                   // seat pan height, close to the carrycot base
+  for(const s of [-1,1]){ seat.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,SZ-0.04],[0.02,s*0.16,SZ]],0.013,P.frame(),18));
+    seat.add(pebble(0.03,0.022,0.012,[0.02,s*0.16,SZ+0.004],P.shell())); }
+  seat.add(rbox(0.30,0.36,0.07,0.03,[0.02,0,SZ+0.035],P.body()));            // seat shell
+  seat.add(rbox(0.26,0.30,0.035,0.016,[0.0,0,SZ+0.08],P.pillow()));         // seat cushion
+  const back = new THREE.Group(); back.position.set(0.15,0,SZ+0.05); back.rotation.y = 0.26;   // backrest leans back, away from the baby's face
+  back.add(rbox(0.07,0.36,0.46,0.03,[0,0,0.23],P.body()));
+  back.add(rbox(0.03,0.30,0.40,0.014,[-0.045,0,0.23],P.pillow()));
+  for(const s of [-1,1]) back.add(rbox(0.006,0.022,0.22,0.003,[-0.062,s*0.06,0.2],P.leather()));   // harness straps
+  back.add(pebble(0.008,0.03,0.018,[-0.064,0,0.1],P.wood()));                                    // buckle
+  { const pts=[]; for(let k=0;k<=40;k++){ const a=k/40*Math.PI; pts.push(V(0.0,Math.cos(a)*0.18,0.46+Math.sin(a)*0.025)); }
+    back.add(tubeFrom(pts,0.016,P.accent(),80)); }                                                // padded top edge
+  seat.add(back);
+  for(const s of [-1,1]){                                                       // side wings with piping
+    seat.add(rbox(0.26,0.035,0.2,0.016,[0.03,s*0.175,SZ+0.15],P.body()));
+    seat.add(path([[-0.1,s*0.175,SZ+0.25],[0.03,s*0.178,SZ+0.255],[0.16,s*0.175,SZ+0.25]],0.011,P.accent(),20)); }
+  const foot = new THREE.Group(); foot.position.set(-0.11,0,SZ+0.05); foot.rotation.y = -0.55;    // leg rest and footrest hang toward the grandparent
+  foot.add(rbox(0.035,0.30,0.16,0.012,[0,0,-0.08],P.body()));
+  foot.add(rbox(0.11,0.30,0.022,0.01,[-0.045,0,-0.16],P.body()));
+  seat.add(foot);
+  seat.add(path([[-0.12,-0.19,SZ+0.21],[-0.15,-0.1,SZ+0.24],[-0.16,0,SZ+0.245],[-0.15,0.1,SZ+0.24],[-0.12,0.19,SZ+0.21]],0.011,P.wood(),60));  // bumper bar
+  for(const s of [-1,1]) seat.add(rbox(0.04,0.03,0.05,0.013,[-0.12,s*0.19,SZ+0.2],P.leather()));
+  const sh = new THREE.Group(); sh.position.set(0.19,0,SZ+0.42); sh.scale.set(0.78,0.95,0.8);   // canopy over the baby's head, opening toward the grandparent
+  sh.add(mesh(hoodGeo(HRX,HRY,HRZ), P.body()));
+  sh.add(mesh(hoodGeo(HRX*0.992,HRY*0.99,HRZ*0.99), P.lining()));
+  { const pts=[]; for(let u=0;u<=160;u++){ const th=u/160*Math.PI; pts.push(hp(al0(th),th,1.0)); } sh.add(tubeFrom(pts,0.0065,P.accent(),320)); }
+  for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/40*Math.PI; pts.push(hp(al,th,1.004)); } sh.add(tubeFrom(pts,0.006,P.body(),80)); }
+  seat.add(sh); }
+seat.visible = false;
+
 // ---------- walk-inside parts ----------
 const EXT = 0.0995, legAng = (dx,dz)=>Math.atan2(dz,dx), TG_ARM = [-0.06,0.21];
 const tGrip = new THREE.Group(); tGrip.position.set(0.30,0,0.285);
@@ -290,15 +322,16 @@ const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.35,0.95), new THREE.Mes
 contact.position.z = 0.007; scene.add(contact);
 
 // ---------- fades and the transformation ----------
-for(const g of [cot, sleeves]) g.traverse(n=>{ if(n.material) n.material = n.material.clone(); });
+for(const g of [cot, seat, sleeves]) g.traverse(n=>{ if(n.material) n.material = n.material.clone(); });
 function fade(g,o){ g.visible = o>0.01; g.traverse(n=>{ const m=n.material; if(!m) return;
   m.userData.bt ??= m.transparent; m.userData.bo ??= m.opacity; m.userData.bd ??= m.depthWrite;
   m.transparent = m.userData.bt || o<0.999; m.opacity = m.userData.bo*o; m.depthWrite = m.userData.bd && o>0.6; }); }
 const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
 const seg = (t,a,b) => ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
-function pose(t){
-  const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1);
-  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,1-seg(t,.1,.3));
+function pose(t, S=0){
+  const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1), vis=1-seg(t,.1,.3);
+  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis*(1-S));
+  seat.position.copy(cot.position); fade(seat,vis*S);
   front.position.set(EXT*ext,0,0); rear.position.set(-EXT*ext,0,0);
   placeSleeves(); fade(sleeves, seg(t,.28,.36));
   rearBrace.position.z = brace*0.42; bag.position.set(-0.16*brace,0,0.13*brace);
@@ -319,14 +352,15 @@ const K = [
   {p:[2.05,-2.4,1.3], t:[0,0,0.42], m:0},
   {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},   // steady for them: grips
   {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
-  {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0},                             // safe anywhere: side view of the stance
-  {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1},                            // it grows up: walk-inside mode
+  {p:[-1.25,-1.05,1.15], t:[0.02,0,0.7], m:0, st:1, b:[0.0,-0.1,0.66]},   // sitting up: the seat replaces the carrycot
+  {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0, st:1},                       // safe anywhere: side view of the stance
+  {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1, st:1},                            // it grows up: walk-inside mode
   {p:[2.45,-3.19,1.42], t:[-0.3,-0.29,0.42], m:0},                                   // evidence: back to stroller, beside the 0% vs 76% stat
 ];
 // hero toggle: preview walk-inside mode without scrolling
-let heroT = 0, heroTarget = 0;
+let heroT = 0, heroTarget = 0, heroS = 0, heroSTarget = 0;
 const modeBtns = [...document.querySelectorAll('.mode')];
-modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode;
+modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0);
   modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
 window.kinfoldGL = true;
 const anchors = [...document.querySelectorAll('.stop'), document.getElementById('model-spot')];
@@ -343,7 +377,7 @@ const sph = k => { const d=[k.p[0]-k.t[0],k.p[1]-k.t[1],k.p[2]-k.t[2]], r=Math.h
 K.forEach(k=>k.s=sph(k));
 // the last stop sits beside the evidence text on wide screens and centered on phones
 const LAST = {wide:K[K.length-1], narrow:{p:[2.5,-2.9,1.3], t:[0,0,0.42], m:0}}; LAST.narrow.s = sph(LAST.narrow);
-let cur = targetProgress(), lastMode = -1, lookAt = V(0,0,0.42), last = performance.now();
+let cur = targetProgress(), lastMode = -1, lastSeat = -1, lookAt = V(0,0,0.42), last = performance.now();
 function frame(now){
   const dt = Math.min(0.1,(now-last)/1000); last = now;
   const tgt = targetProgress();
@@ -359,7 +393,9 @@ function frame(now){
   heroT = reduce ? heroTarget : heroT + Math.sign(heroTarget-heroT)*Math.min(Math.abs(heroTarget-heroT), dt/2.6);
   const h = Math.min(1,Math.max(0,cur));   // the hero toggle fades out as you scroll to chapter 1
   const mode = heroT*(1-h) + scrolled*h;
-  if(Math.abs(mode-lastMode) > 1e-4){ pose(mode); lastMode = mode; }
+  heroS = reduce ? heroSTarget : heroS + Math.sign(heroSTarget-heroS)*Math.min(Math.abs(heroSTarget-heroS), dt/1.2);
+  const sa = a.st||0, sb = b.st||0, seatScroll = sa + (sb-sa)*f, S = heroS*(1-h) + seatScroll*h;
+  if(Math.abs(mode-lastMode) > 1e-4 || Math.abs(S-lastSeat) > 1e-4){ pose(mode, S); lastMode = mode; lastSeat = S; }
   const n = Math.round(cur), kb = K[Math.min(K.length-1,n)].b, d = Math.abs(cur-n);
   const op = kb ? Math.max(0, 1-d*3.2) : 0;
   if(kb) beacon.position.set(...kb);

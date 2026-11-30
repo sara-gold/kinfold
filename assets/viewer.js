@@ -337,6 +337,38 @@ for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/4
 for(const s of [-1,1]) hood.add(pebble(0.017,0.006,0.017,[-0.05,s*(HRY*Math.cos(0.17)+0.004),0.012],P.shell()));
 cot.add(hood);
 
+// ---------- sit-up seat (about 6 months on): swaps with the carrycot on the same mounts, still facing the grandparent ----------
+const seat = new THREE.Group(); scene.add(seat);
+{ const SZ = 0.56;                                   // seat pan height, close to the carrycot base
+  for(const s of [-1,1]){ seat.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,SZ-0.04],[0.02,s*0.16,SZ]],0.013,P.frame(),18));
+    seat.add(pebble(0.03,0.022,0.012,[0.02,s*0.16,SZ+0.004],P.shell())); }
+  seat.add(rbox(0.30,0.36,0.07,0.03,[0.02,0,SZ+0.035],P.body()));            // seat shell
+  seat.add(rbox(0.26,0.30,0.035,0.016,[0.0,0,SZ+0.08],P.pillow()));         // seat cushion
+  const back = new THREE.Group(); back.position.set(0.15,0,SZ+0.05); back.rotation.y = 0.26;   // backrest leans back, away from the baby's face
+  back.add(rbox(0.07,0.36,0.46,0.03,[0,0,0.23],P.body()));
+  back.add(rbox(0.03,0.30,0.40,0.014,[-0.045,0,0.23],P.pillow()));
+  for(const s of [-1,1]) back.add(rbox(0.006,0.022,0.22,0.003,[-0.062,s*0.06,0.2],P.leather()));   // harness straps
+  back.add(pebble(0.008,0.03,0.018,[-0.064,0,0.1],P.wood()));                                    // buckle
+  { const pts=[]; for(let k=0;k<=40;k++){ const a=k/40*Math.PI; pts.push(V(0.0,Math.cos(a)*0.18,0.46+Math.sin(a)*0.025)); }
+    back.add(tubeFrom(pts,0.016,P.accent(),80)); }                                                // padded top edge
+  seat.add(back);
+  for(const s of [-1,1]){                                                       // side wings with piping
+    seat.add(rbox(0.26,0.035,0.2,0.016,[0.03,s*0.175,SZ+0.15],P.body()));
+    seat.add(path([[-0.1,s*0.175,SZ+0.25],[0.03,s*0.178,SZ+0.255],[0.16,s*0.175,SZ+0.25]],0.011,P.accent(),20)); }
+  const foot = new THREE.Group(); foot.position.set(-0.11,0,SZ+0.05); foot.rotation.y = -0.55;    // leg rest and footrest hang toward the grandparent
+  foot.add(rbox(0.035,0.30,0.16,0.012,[0,0,-0.08],P.body()));
+  foot.add(rbox(0.11,0.30,0.022,0.01,[-0.045,0,-0.16],P.body()));
+  seat.add(foot);
+  seat.add(path([[-0.12,-0.19,SZ+0.21],[-0.15,-0.1,SZ+0.24],[-0.16,0,SZ+0.245],[-0.15,0.1,SZ+0.24],[-0.12,0.19,SZ+0.21]],0.011,P.wood(),60));  // bumper bar
+  for(const s of [-1,1]) seat.add(rbox(0.04,0.03,0.05,0.013,[-0.12,s*0.19,SZ+0.2],P.leather()));
+  const sh = new THREE.Group(); sh.position.set(0.19,0,SZ+0.42); sh.scale.set(0.78,0.95,0.8);   // canopy over the baby's head, opening toward the grandparent
+  sh.add(mesh(hoodGeo(HRX,HRY,HRZ), P.body()));
+  sh.add(mesh(hoodGeo(HRX*0.992,HRY*0.99,HRZ*0.99), P.lining()));
+  { const pts=[]; for(let u=0;u<=160;u++){ const th=u/160*Math.PI; pts.push(hp(al0(th),th,1.0)); } sh.add(tubeFrom(pts,0.0065,P.accent(),320)); }
+  for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/40*Math.PI; pts.push(hp(al,th,1.004)); } sh.add(tubeFrom(pts,0.006,P.body(),80)); }
+  seat.add(sh); }
+seat.visible = false;
+
 // ---------- walk-inside parts ----------
 const EXT = 0.0995;  // half of (113.2 - 93.3) cm: indoor -> outdoor wheelbase
 const legAng = (dx,dz)=>Math.atan2(dz,dx);
@@ -408,14 +440,15 @@ const nursery = new THREE.Group(); nursery.visible = false; scene.add(nursery);
 function fade(g,o){ g.visible = o>0.01; g.traverse(n=>{ const m=n.material; if(!m) return;
   m.userData.bt ??= m.transparent; m.userData.bo ??= m.opacity; m.userData.bd ??= m.depthWrite;
   m.transparent = m.userData.bt || o<0.999; m.opacity = m.userData.bo*o; m.depthWrite = m.userData.bd && o>0.6; }); }
-for(const g of [cot, sleeves]) g.traverse(n=>{ if(n.material){ const role = Object.keys(roles).find(k=>roles[k].includes(n.material)); const c = n.material.clone(); if(role) roles[role].push(c); n.material = c; } });
+for(const g of [cot, seat, sleeves]) g.traverse(n=>{ if(n.material){ const role = Object.keys(roles).find(k=>roles[k].includes(n.material)); const c = n.material.clone(); if(role) roles[role].push(c); n.material = c; } });
 
 // ---------- transformation ----------
 const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
 const seg = (t,a,b) => ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
-function pose(t){
-  const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1);
-  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,1-seg(t,.1,.3));
+function pose(t, S=0){
+  const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1), vis=1-seg(t,.1,.3);
+  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis*(1-S));
+  seat.position.copy(cot.position); fade(seat,vis*S);
   front.position.set(EXT*ext,0,0); rear.position.set(-EXT*ext,0,0);
   placeSleeves(); fade(sleeves, seg(t,.28,.36));
   rearBrace.position.z = brace*0.42; bag.position.set(-0.16*brace,0,0.13*brace);
@@ -453,26 +486,31 @@ function placeLabels(t){
 
 // ---------- side panel ----------
 const MODES = {
-  stroller:{pill:'Stroller mode · baby 0–12 months',title:'Stroller mode',
+  stroller:{pill:'Carrycot mode · baby 0 to about 6 months',title:'Carrycot mode',
     desc:'A pram that feels like a walker. The grandparent holds two cushioned grips at walker height with a brake under each hand. The baby lies high in a deep, quilted carrycot facing the grandparent, with the canopy over their head at the front.',
     dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Carrycot height','56–72 cm'],['Target weight','under 8 kg'],
       ['grp','Materials'],['Frame','carbon, matte champagne finish'],['Frame sleeves','soft-touch, padded braces'],['Carrycot','linen-look weave, bouclé liner'],['Grips','vegan leather, beech ends'],['Basket','woven rattan']],
     feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','A clip-on cup and key holder on the basket, within reach of the grips','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
 
+  seat:{pill:'Seat mode · from about 6 months',title:'Seat mode',
+    desc:'Once the baby can sit up without help, usually around 6 months, the carrycot comes off and a seat clips onto the same mounts. The baby still faces the grandparent, now sitting up with a harness, a wooden bumper bar to hold, a leg rest and a canopy.',
+    dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Seat faces','the grandparent'],['Used from','about 6 months, once sitting unaided'],['Used until','the toddler walks inside the frame']],
+    feats:['Same mounts as the carrycot: lift one off, clip the other on','Upright backrest with a harness, padded sides and a soft top edge','Wooden bumper bar with leather clips in front of the baby','Leg rest and footrest angled toward the grandparent','Its own canopy over the baby\'s head']},
+
   walk:{pill:'Walk-inside mode · toddler 12–36 months',title:'Walk-inside mode',
-    desc:'Lift off the carrycot. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
+    desc:'Lift off the seat. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
     dims:[['Wheelbase','113.2 cm (P00036 outdoor)'],['Wheel track','66.4 cm'],['Wheels','4, same as stroller'],['Grandparent grip','84.1 cm'],['Toddler grip','about 49 cm'],['Toddler space','about 50 × 54 cm']],
     feats:['No splitting and no extra wheels: about 1.1 m long, the size of a normal stroller','The toddler moves at the grandparent\'s pace, so neither can pull the other','A sensor under the handlebar is designed to watch the toddler\'s space and brake if they stop, stumble or let go','The basket and rear brace move up, leaving open floor','Motor assist and grip-release brakes work the same as in stroller mode','Same chassis our stability simulations already tested']},
 };
 let shown='';
 function panel(t){
-  const k = t<.5?'stroller':'walk'; if(k===shown) return; shown=k; const m=MODES[k];
+  const k = t<.5?(SEAT>.5?'seat':'stroller'):'walk'; if(k===shown) return; shown=k; const m=MODES[k];
   document.getElementById('pill').textContent=m.pill;
   document.getElementById('title').textContent=m.title;
   document.getElementById('desc').textContent=m.desc;
   document.getElementById('dims').innerHTML=m.dims.map(([a,b])=>a==='grp'?`<div class="grp">${b}</div>`:`<div><span>${a}</span><b>${b}</b></div>`).join('');
   document.getElementById('feats').innerHTML=m.feats.map(f=>`<li>${f}</li>`).join('');
-  tabS.setAttribute('aria-pressed',k==='stroller'); tabW.setAttribute('aria-pressed',k==='walk');
+  tabS.setAttribute('aria-pressed',k==='stroller'); tabSeat.setAttribute('aria-pressed',k==='seat'); tabW.setAttribute('aria-pressed',k==='walk');
 }
 
 // ---------- controls ----------
@@ -496,14 +534,17 @@ function goView(k){
 document.getElementById('vHero').onclick=()=>goView('hero'); document.getElementById('vSide').onclick=()=>goView('side');
 const slider=document.getElementById('t'), tabS=document.getElementById('tabStroller'), tabW=document.getElementById('tabWalk'), playBtn=document.getElementById('play');
 let T=0, anim=null;
-function setT(x){T=x;slider.value=Math.round(x*1000);pose(T);panel(T)}
+let SEAT=0, seatTarget=0;
+const tabSeat=document.getElementById('tabSeat');
+function setT(x){T=x;slider.value=Math.round(x*1000);pose(T,SEAT);panel(T)}
+function seatStep(dt){ if(SEAT===seatTarget) return; SEAT = reduce ? seatTarget : SEAT+Math.sign(seatTarget-SEAT)*Math.min(Math.abs(seatTarget-SEAT),dt/0.9); shown=''; pose(T,SEAT); panel(T); }
 function animateTo(target,dur=3400){
   if(reduce){setT(target);return}
   const from=T,start=performance.now(),d=dur*Math.abs(target-from);
   anim=now=>{const k=Math.min(1,(now-start)/Math.max(d,1));setT(from+(target-from)*k);if(k>=1)anim=null};
 }
 slider.addEventListener('input',()=>{anim=null;setT(slider.value/1000)});
-tabS.onclick=()=>animateTo(0); tabW.onclick=()=>animateTo(1);
+tabS.onclick=()=>{ seatTarget=0; animateTo(0); }; tabSeat.onclick=()=>{ seatTarget=1; animateTo(0); }; tabW.onclick=()=>animateTo(1);
 playBtn.onclick=()=>{ if(T>0.99) setT(0); animateTo(1); };
 function applyTheme(){ const dark = getComputedStyle(document.body).color.match(/\d+/g).slice(0,3).reduce((t,v)=>t+ +v,0) > 380; shadowCatcher.material.opacity = dark ? .4 : .11; contact.material.opacity = dark ? .55 : .32; }
 applyTheme();
@@ -513,4 +554,5 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSiz
 new ResizeObserver(resize).observe(stage); resize();
 setT(0);
 controls.addEventListener('start',()=>{camAnim=null});
-renderer.setAnimationLoop(now=>{ if(anim) anim(now); if(camAnim) camAnim(now); controls.update(); renderer.render(scene,camera); placeLabels(T); });
+let lastLoop=performance.now();
+renderer.setAnimationLoop(now=>{ const ldt=Math.min(.1,(now-lastLoop)/1000); lastLoop=now; seatStep(ldt); if(anim) anim(now); if(camAnim) camAnim(now); controls.update(); renderer.render(scene,camera); placeLabels(T); });
