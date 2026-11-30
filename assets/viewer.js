@@ -215,6 +215,10 @@ const rearBrace = path([[-0.33,-0.287,0.2],[-0.33,0,0.215],[-0.33,0.287,0.2]],0.
 rearBrace.add(sleeve([V(-0.33,-0.287,0.2),V(-0.33,0,0.215),V(-0.33,0.287,0.2)],0.12,0.88,0.026,P.trim()));
 front.add(path([[0.3,-0.284,0.285],[0.315,0,0.29],[0.3,0.284,0.285]],0.014,P.frame(),30));
 front.add(sleeve([V(0.3,-0.284,0.285),V(0.315,0,0.29),V(0.3,0.284,0.285)],0.12,0.88,0.025,P.trim()));
+// battery and main controller: protected enclosure low under the carrycot, toward the front, hanging from the front cross-brace
+const BATT=[0.255,0,0.238], BATT_W=0.2;
+front.add(rbox(0.075,BATT_W,0.05,0.018,BATT,P.shell()));
+front.add(rbox(0.004,0.05,0.008,0.003,[BATT[0]+0.038,0,BATT[2]+0.008],P.glow()));
 // obstacle sensor hidden in a pebble housing with a warm pinhole glow
 front.add(pebble(0.026,0.066,0.026,[0.334,0,0.3],P.shell()));
 front.add(pebble(0.003,0.028,0.004,[0.36,0,0.303],P.glow()));
@@ -450,18 +454,19 @@ function pose(t, S=0){
 // ---------- labels ----------
 const labelsEl = document.getElementById('labels');
 const L = [
-  {html:'Cushioned leather grips<small>84 cm, walker height, brake under each hand</small>', at:()=>V(-0.53,-0.1,GRIP_Z+0.035).add(rear.position), show:t=>1-seg(t,.15,.3)},
-  {html:'Faces the grandparent<small>baby and grandparent see each other</small>', at:()=>V(0.06,-0.21,RIM-0.1).add(cot.position), show:t=>1-seg(t,.03,.18)},
-  {html:'Canopy with peekaboo window', at:()=>V(0.23,0,RIM+0.37).add(cot.position), show:t=>1-seg(t,.03,.18)},
-  {html:'Release hub<small>the frame lengthens here</small>', at:()=>V(0,-0.3,HUB+0.06), show:t=>1-seg(t,.1,.25)},
-  {html:'Motors inside the hubs<small>help on hills</small>', at:()=>V(-WB,-TRK,0.27), show:t=>1-seg(t,.1,.25)},
-  {html:'Obstacle sensor<small>tucked in a pebble housing</small>', at:()=>V(0.33,0,0.34).add(front.position), show:t=>1-seg(t,.1,.25)},
-  {html:'Toddler-zone sensor<small>brakes if the toddler stops or lets go</small>', at:()=>V(-0.43,0,GRIP_Z+0.07).add(rear.position), show:t=>seg(t,.85,1)},
-  {html:'Basket and brace move up<small>open floor, nothing to trip on</small>', at:()=>V(-0.33,0.3,0.68).add(rear.position), show:t=>seg(t,.85,1)},
-  {html:'Frame extends<small>93 → 113 cm wheelbase</small>', at:()=>V(0,-YS-0.02,HUB+0.06), show:t=>seg(t,.85,1)},
-  {html:'Toddler grip flips up<small>about 49 cm</small>', at:()=>V(0.3+TG_ARM[0],0.12,0.285+TG_ARM[1]+0.08).add(front.position), show:t=>seg(t,.85,1)},
-  {html:'Cup and key holder<small>clips to the basket, within reach</small>', at:()=>V(HOLD_X-0.04,0.105,0.53).add(bag.position).add(rear.position), show:t=>seg(t,.85,1)},
-].map(l=>{const d=document.createElement('div');d.className='lbl';d.innerHTML=l.html;labelsEl.appendChild(d);return {...l,el:d}});
+  {html:'Caregiver grips<small>Approximately 84 cm high, with proposed mechanical brake controls</small>', at:()=>V(-0.53,-0.1,GRIP_Z+0.035).add(rear.position), show:t=>1-seg(t,.15,.3)},
+  {html:'Parent-facing carrycot<small>Keeping shared attention at the center of the experience</small>', at:()=>V(0.06,-0.21,RIM-0.1).add(cot.position), show:t=>1-seg(t,.03,.18)},
+  {html:'Canopy concept<small>Shelter without losing sight of one another</small>', at:()=>V(0.23,0,RIM+0.37).add(cot.position), show:t=>1-seg(t,.03,.18)},
+  {html:'Proposed extension joint<small>Future reconfiguration and locking mechanism</small>', at:()=>V(0,-0.3,HUB+0.06), show:t=>1-seg(t,.1,.25)},
+  {html:'Electronic brake actuators<small>Proposed controlled braking near the rear wheels</small>', at:()=>V(-WB,-TRK,0.27), show:t=>1-seg(t,.1,.25)},
+  {cls:'below', html:'Battery and controller<small>Low-mounted, protected, and designed for accessible charging</small>', at:()=>V(BATT[0],-BATT_W/2,BATT[2]-0.03).add(front.position), show:t=>1-seg(t,.1,.25)},
+  {html:'Optional environmental sensing<small>Exploratory component for future development</small>', at:()=>V(0.33,0,0.34).add(front.position), show:t=>1-seg(t,.1,.25)},
+  {html:'Child-interaction sensing concept<small>Future research into shared movement</small>', at:()=>V(-0.43,0,GRIP_Z+0.07).add(rear.position), show:t=>seg(t,.85,1)},
+  {html:'Reconfigurable storage and brace<small>Proposed walking-space adjustment</small>', at:()=>V(-0.33,0.3,0.68).add(rear.position), show:t=>seg(t,.85,1)},
+  {html:'Proposed chassis extension<small>93 → 113 cm wheelbase</small>', at:()=>V(0,-YS-0.02,HUB+0.06), show:t=>seg(t,.85,1)},
+  {html:'Proposed child grip<small>Approximately 49 cm high</small>', at:()=>V(0.3+TG_ARM[0],0.12,0.285+TG_ARM[1]+0.08).add(front.position), show:t=>seg(t,.85,1)},
+  {html:'Accessible storage<small>Small everyday essentials, within reach</small>', at:()=>V(HOLD_X-0.04,0.105,0.53).add(bag.position).add(rear.position), show:t=>seg(t,.85,1)},
+].map(l=>{const d=document.createElement('div');d.className='lbl '+(l.cls||'');d.innerHTML=l.html;labelsEl.appendChild(d);return {...l,el:d}});
 let showLabels = true;
 const pv = new THREE.Vector3();
 function placeLabels(t){
@@ -475,29 +480,30 @@ function placeLabels(t){
 
 // ---------- side panel ----------
 const MODES = {
-  stroller:{pill:'Carrycot mode · baby 0 to about 6 months',title:'Carrycot mode',
-    desc:'A pram that feels like a walker. The grandparent holds two cushioned grips at walker height with a brake under each hand. The baby lies high in a deep, quilted carrycot facing the grandparent, with the canopy over their head at the front.',
-    dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Carrycot height','56–72 cm'],['Target weight','under 8 kg'],
-      ['grp','Materials'],['Frame','carbon, matte champagne finish'],['Frame sleeves','soft-touch, padded braces'],['Carrycot','linen-look weave, bouclé liner'],['Grips','vegan leather, beech ends'],['Basket','woven rattan']],
-    feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','A clip-on cup and key holder on the basket, within reach of the grips','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
+  stroller:{pill:'Carrycot concept · Their earliest outings',title:'Parent-facing carrycot',
+    desc:['A familiar, intuitive interaction designed around both the caregiver and the child. Cushioned grips, proposed mechanical braking, and a parent-facing carrycot bring the two generations into the same experience.','The focus is on making the little moments of an ordinary walk easier to share.'],
+    dims:[['grp','Transforming P00036 concept'],['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Carrycot height','56–72 cm'],['Long-term weight target','Under 8 kg, aspirational'],['V3c fixed chassis, modeled mass','about 13.7 kg'],
+      ['grp','Proposed materials and finishes'],['Frame','Engineered aluminum concept, champagne-inspired finish'],['Frame sleeves','Proposed soft-touch protective padding'],['Carrycot','Linen-inspired exterior with a proposed soft interior finish'],['Grips','Soft-touch grip finish with beech-inspired detailing'],['Basket','Woven-inspired storage finish'],
+      ['note','Material choices are illustrative. Final materials will be selected around cleanability, durability, structural performance, and applicable infant-product requirements.']],
+    feats:['Parent-facing carrycot: designed to preserve shared attention throughout the outing','Proposed battery and controller housed low within the front chassis, with electronic brake actuators near the rear wheels','Proposed force sensing integrated into the grips, keeping the interaction familiar and unobtrusive','Optional environmental sensing concept, subject to further robotics evaluation','Tactile controls and a gentle status indicator, without a required screen','Accessible storage for the little things families bring along','Proposed protective sleeves and rounded detailing, designed with everyday contact and accessibility in mind','Illustrative textile and decorative styling, reflecting the warmth we envision for Kinfold. Decorative items and loose bedding are shown for styling only and would need safety review before any infant use.']},
 
-  seat:{pill:'Sitting up · from about 6 months',title:'Sitting-up mode',
-    desc:'Once the baby can sit up without help, usually around 6 months, the back half of the quilted mattress tilts up into a backrest. The baby sits in the same carrycot, under the same canopy, still facing the grandparent.',
-    dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Harness','5-point'],['Used from','about 6 months, once sitting unaided'],['Used until','the toddler walks inside the frame']],
-    feats:['The quilted mattress folds at the middle: the back half becomes a backrest','Padded bolsters on both sides and a small head pillow','Five-point harness: two shoulder straps, two lap straps and one between the legs, meeting at a wooden buckle','Same canopy, bumper bar, rainbow and blanket as the carrycot']},
+  seat:{pill:'Seated concept · Discovering the world',title:'Proposed seated configuration',
+    desc:['As the child begins sitting independently, we envision a configuration that accommodates their changing perspective while preserving the familiar face in front of them.','The proposed seated structure, adjustable backrest, and restraint system will require dedicated infant-product development.'],
+    dims:[['grp','Transforming P00036 concept'],['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Proposed restraint','5-point'],['Proposed developmental stage','Independent sitting, subject to validated usage criteria'],['Intended transition','Determined by future product development and safety requirements']],
+    feats:['Proposed adjustable backrest and seating structure','Illustrative seating contours and protective padding, subject to safety assessment','Proposed five-point restraint with appropriately tested fastening hardware','A consistent visual identity across the proposed configurations']},
 
-  walk:{pill:'Walk-inside mode · toddler 12–36 months',title:'Walk-inside mode',
-    desc:'Lift off the carrycot. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
-    dims:[['Wheelbase','113.2 cm (P00036 outdoor)'],['Wheel track','66.4 cm'],['Wheels','4, same as stroller'],['Grandparent grip','84.1 cm'],['Toddler grip','about 49 cm'],['Toddler space','about 50 × 54 cm']],
-    feats:['No splitting and no extra wheels: about 1.1 m long, the size of a normal stroller','The toddler moves at the grandparent\'s pace, so neither can pull the other','A sensor under the handlebar is designed to watch the toddler\'s space and brake if they stop, stumble or let go','The basket and rear brace move up, leaving open floor','Motor assist and grip-release brakes work the same as in stroller mode','Same chassis our stability simulations already tested']},
+  walk:{pill:'Future shared-walking concept · Growing together',title:'Shared-walking concept',
+    desc:['We envision a later stage in which the frame adapts to the child’s growing independence. A proposed extension mechanism and smaller grip create an illustrated shared space for two generations.','This is a future concept that still requires independent structural, developmental, and human-robot interaction validation.'],
+    dims:[['grp','Illustrative design dimensions'],['Wheelbase','113.2 cm proposed extended wheelbase'],['Wheel track','66.4 cm'],['Wheels','4, same as stroller'],['Grandparent grip','84.1 cm'],['Toddler grip','about 49 cm'],['Toddler space','about 50 × 54 cm']],
+    feats:['A proposed single-frame transformation, with final dimensions and assembly requirements still to be established','The interaction is intended to accommodate two different walking patterns, a behavior that requires dedicated dynamics and usability testing','Proposed sensing within the child’s walking space, to investigate how the system could respond to changes in interaction','Illustrated repositioning of the basket and brace to create additional walking space','The proposed braking architecture would need to be independently evaluated in this configuration','Draws on our earlier parametric chassis design; moving-child behavior and transformation mechanics remain unvalidated']},
 };
 let shown='';
 function panel(t){
   const k = t<.5?(SEAT>.5?'seat':'stroller'):'walk'; if(k===shown) return; shown=k; const m=MODES[k];
   document.getElementById('pill').textContent=m.pill;
   document.getElementById('title').textContent=m.title;
-  document.getElementById('desc').textContent=m.desc;
-  document.getElementById('dims').innerHTML=m.dims.map(([a,b])=>a==='grp'?`<div class="grp">${b}</div>`:`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  document.getElementById('desc').innerHTML=m.desc.map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('dims').innerHTML=m.dims.map(([a,b])=>a==='grp'?`<div class="grp">${b}</div>`:a==='note'?`<p class="dnote">${b}</p>`:`<div><span>${a}</span><b>${b}</b></div>`).join('');
   document.getElementById('feats').innerHTML=m.feats.map(f=>`<li>${f}</li>`).join('');
   tabS.setAttribute('aria-pressed',k==='stroller'); tabSeat.setAttribute('aria-pressed',k==='seat'); tabW.setAttribute('aria-pressed',k==='walk');
 }

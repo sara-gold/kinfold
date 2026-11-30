@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evidence · Kinfold</title>
-<meta name="description" content="How Kinfold was modeled and stress-tested in a physics simulation, and what comes next.">
-<meta property="og:title" content="Evidence · Kinfold">
-<meta property="og:description" content="How Kinfold was modeled and stress-tested in a physics simulation, and what comes next.">
+<title>The engineering behind Kinfold</title>
+<meta name="description" content="Explore the computational engineering, mechanical comparisons, and ongoing research shaping Kinfold, including what we have learned and what remains to be validated.">
+<meta property="og:title" content="The engineering behind Kinfold">
+<meta property="og:description" content="Explore the computational engineering, mechanical comparisons, and ongoing research shaping Kinfold, including what we have learned and what remains to be validated.">
 <meta name="theme-color" content="#f3ede5">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,45 +25,69 @@
 </div></nav>
 <main id="content">
   <header class="page-head"><div class="in">
-    <h1>Tested in simulation before it's built</h1>
-    <p class="lead">We built the chassis in a physics simulation first and tested it with infant loads, caregiver forces, slopes, braking and failure cases.</p>
+    <h1>Care begins with asking harder questions.</h1>
+    <p class="lead">Before deciding what Kinfold should look like, we wanted to understand what it would need to withstand.</p>
+    <p class="lead">We compared fixed, telescoping, and detachable chassis architectures through parametric modeling, structural calculations, and physics-based simulation. Our evaluation considered infant loads, caregiver interaction forces, slopes, traction, braking, and mechanical failure conditions.</p>
+    <p class="lead">The objective was not simply to find a configuration that performed well, but to understand where and why each design could fail.</p>
   </div></header>
 
   <section class="band"><div class="in">
     <div class="headline-stat">
-      <div class="vs"><div><strong>0%</strong><span>Kinfold</span></div><i>vs</i><div><strong>76%</strong><span>standard stroller</span></div></div>
+      <div class="vs"><div><strong>0%</strong><span>Engineered fixed chassis</span></div><i>vs</i><div><strong>76.2%</strong><span>Reference stroller geometry</span></div></div>
       <div class="intro">
-        <h2>Leaning hard on the handle never tipped it</h2>
-        <p class="lead">We simulated a grandparent leaning heavily on the handle. Kinfold never went past its stability limit, the point where it starts to tip. A standard stroller went past it in 76.2% of the same cases.</p>
-        <p class="note">Both numbers are the share of simulated heavy-lean cases that crossed the stability limit, run on Kinfold's frame and on a standard stroller. Every number on this site is checked against the simulation results by automated tests.</p>
+        <h2>Understanding the forces that shape our design.</h2>
+        <p class="lead">Under matched, simulated heavy downward loads, our engineered fixed V3c chassis recorded no stability-boundary crossings, compared with 76.2% for the reference stroller geometry.</p>
+        <p class="lead">The result helped us understand how wheel placement, handle position, and load distribution affect stability. Other scenarios, particularly backward pulling and rising motions, exposed substantial limitations.</p>
+        <p class="note">These percentages represent the proportion of hypothetical loading scenarios that crossed the modeled stability boundary. They describe performance within our computational framework, not real-world tipping probabilities or certified safety.</p>
+        <p class="note">Our engineering evidence is tracked through a quantitative results ledger and automated verification checks.</p>
       </div>
     </div>
-    <p class="honest">Kinfold is a concept. Every result so far is computational, and the 3D model is a design render. The simulations don't yet include a toddler walking inside the frame, and an expert safety review will come before anyone tries it.</p>
   </div></section>
 
-  <section class="band alt"><div class="in">
-    <div class="intro">
-      <h2>What we simulate</h2>
-      <p class="lead">Every design change is checked against the same set of loads and situations.</p>
+  <section class="band alt" id="metrics"><div class="in">
+    <div class="intro"><h2>The decisions behind the details.</h2></div>
+    <div class="stats three">
+      <div class="stat"><strong>3</strong><span><b>Chassis architectures.</b> Fixed, telescoping, and detachable configurations evaluated through comparative computational engineering.</span></div>
+      <div class="stat"><strong>62%</strong><span>Reduction in calculated upright bending after revising the diagonal brace placement in our fixed V3c chassis, relative to V2c.</span></div>
+      <div class="stat"><strong>0.085%</strong><span>Modeled stability-boundary crossings under restricted intended-use assumptions for V3c.</span></div>
+      <div class="stat"><strong>107</strong><span>Passing automated software tests across our V1–V3 engineering framework.</span></div>
+      <div class="stat"><strong>38</strong><span>Quantitative claims checked against our engineering results.</span></div>
+      <div class="stat"><strong class="sm">3 STEP / 3 GLB</strong><span>Engineering geometry files generated and checked for digital validity.</span></div>
     </div>
-    <div class="lists">
-      <div><h3>Loads</h3><ul><li>Infant weight in the carrycot</li><li>Caregiver forces through the grips, including heavy downward lean</li></ul></div>
-      <div><h3>Situations</h3><ul><li>Slopes, uphill and down</li><li>Braking</li><li>Failure cases</li></ul></div>
+    <div class="intro">
+      <p class="lead">Each improvement came from identifying a specific weakness in an earlier design. We revised structural load paths, investigated braking failures, reconsidered unnecessary mechanical complexity, and challenged our assumptions about where electronics would genuinely add value.</p>
+      <p class="lead">These findings support the development of our foundational fixed chassis. They do not establish the safety or performance of every configuration shown in our future product vision.</p>
+    </div>
+    <div class="honest">
+      <p>We want the distinction between what we have imagined and what we have demonstrated to remain clear.</p>
+      <p>Kinfold is currently a computationally studied design concept. We have not built or physically tested a prototype, and structured caregiver validation remains outstanding. The transforming configuration and shared toddler-walking mode require separate mechanical and human-interaction studies.</p>
+      <p>Kinfold is not a validated walking aid, rising aid, or fall-prevention device. Physical testing and appropriate expert safety assessment must precede infant use.</p>
     </div>
   </div></section>
 
   <section class="band"><div class="in">
-    <div class="intro"><h2>What comes next</h2></div>
+    <div class="intro">
+      <h2>What we ask of our models.</h2>
+      <p class="lead">Our comparative simulations examine how changes in geometry, loading, and braking affect the mechanical behavior of the chassis. Where possible, we evaluate competing configurations under matched assumptions.</p>
+    </div>
+    <div class="lists">
+      <div><h3>Forces and loading</h3><ul><li>Infant payload and its position within the frame</li><li>Caregiver-applied handle forces, including downward, lateral, and backward loading</li></ul></div>
+      <div><h3>Operating conditions</h3><ul><li>Inclination, terrain, and wheel traction</li><li>Braking response and changes in acceleration</li><li>Structural, mechanical, and electronic failure scenarios</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="band alt"><div class="in">
+    <div class="intro"><h2>From a carefully studied concept to something families could use.</h2></div>
     <ol class="timeline">
-      <li class="done"><div><small>Done</small><b>Computational design</b><span>Chassis architectures compared and optimized in simulation; indoor and outdoor wheelbases chosen.</span></div></li>
-      <li><div><small>Next</small><b>Build an instrumented frame</b><span>An unloaded frame built in a university makerspace and measured against the simulation.</span></div></li>
-      <li><div><small>Then</small><b>Expert safety review</b><span>An independent reviewer checks the design before anyone uses it.</span></div></li>
-      <li><div><small>Later</small><b>Testing with families</b><span>Only after the frame and the review give us confidence.</span></div></li>
+      <li class="done"><div><small>Done</small><b>Computational engineering</b><span>Three chassis architectures evaluated, structural weaknesses investigated, a fixed configuration refined, and proposed future configurations visualized.</span></div></li>
+      <li><div><small>Next</small><b>Bring the engineering into the physical world</b><span>Fabricate an unloaded, instrumented prototype and compare measured structural and braking behavior with our computational predictions.</span></div></li>
+      <li><div><small>Then</small><b>Independent mechanical and safety assessment</b><span>Assess joint reliability, braking, infant-product requirements, and the limits of the intended interaction with qualified specialists.</span></div></li>
+      <li><div><small>Later</small><b>Learn from the people we’re designing for</b><span>Conduct caregiver interviews and appropriate unloaded usability studies, followed by further testing only when the necessary mechanical, ethical, and safety requirements have been met.</span></div></li>
     </ol>
   </div></section>
 </main>
 <footer class="site-foot"><div class="in">
-  <span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span>
+  <div class="foot-text"><span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span><span class="foot-line">Designed around the moments that make us family.</span></div>
   <nav aria-label="Footer"><a href="index.html">Tour</a><a href="design.html">How it works</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="viewer.html">3D viewer</a></nav>
 </div></footer>
 </body>

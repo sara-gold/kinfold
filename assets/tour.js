@@ -157,6 +157,9 @@ front.add(path([[0.3,-0.284,0.285],[0.315,0,0.29],[0.3,0.284,0.285]],0.014,P.fra
 front.add(sleeve([V(0.3,-0.284,0.285),V(0.315,0,0.29),V(0.3,0.284,0.285)],0.12,0.88,0.025,P.trim()));
 front.add(pebble(0.026,0.066,0.026,[0.334,0,0.3],P.shell()));
 front.add(pebble(0.003,0.028,0.004,[0.36,0,0.303],P.glow()));
+// battery and main controller: protected enclosure low under the carrycot, toward the front
+front.add(rbox(0.075,0.2,0.05,0.018,[0.255,0,0.238],P.shell()));
+front.add(rbox(0.004,0.05,0.008,0.003,[0.293,0,0.246],P.glow()));
 rear.add(rod([-0.44,-YS,GRIP_Z-0.004],[-0.44,YS,GRIP_Z-0.004],0.013,P.frame()));
 rear.add(pebble(0.032,0.062,0.02,[-0.44,0,GRIP_Z+0.006],P.shell()));
 for(const s of [-1,1]) rear.add(pebble(0.011,0.013,0.005,[-0.442,s*0.024,GRIP_Z+0.023],P.pebble()));

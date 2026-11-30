@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3D viewer · Kinfold</title>
-<meta name="description" content="Rotate the Kinfold model, play its transformation from stroller to walk-inside frame, and try five colorways.">
-<meta property="og:title" content="3D viewer · Kinfold">
-<meta property="og:description" content="Rotate the Kinfold model, play its transformation from stroller to walk-inside frame, and try five colorways.">
+<title>Explore Kinfold in 3D</title>
+<meta name="description" content="Explore the design details, proposed configurations, and material palettes that bring our vision for Kinfold to life.">
+<meta property="og:title" content="Explore Kinfold in 3D">
+<meta property="og:description" content="Explore the design details, proposed configurations, and material palettes that bring our vision for Kinfold to life.">
 <meta name="theme-color" content="#f3ede5">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,10 @@
 <main id="content" class="viewer-main">
 <div class="wrap">
   <header>
-    <h1>Kinfold in 3D</h1>
-    <p class="lead">When the baby can walk, the carrycot lifts off and the frame lengthens from its 93 cm indoor wheelbase to its 113 cm outdoor one. The toddler then walks inside the frame, in front of the grandparent. A sensor in the handlebar is designed to watch the toddler's space and brake if they stop, stumble or let go.</p>
+    <h1>Discover the details.</h1>
+    <p class="lead">Every curve, connection, and interaction begins with a question about the people using it.</p>
+    <p class="lead">Explore our vision for Kinfold, from the intimacy of a parent-facing carrycot to a proposed frame that adapts as the child grows. The interactive model illustrates how these configurations might evolve, alongside the materials and details we hope to bring into the physical product.</p>
+    <p class="lead">The transformation, child-sensing features, and shared-walking configuration remain proposed research directions.</p>
   </header>
 
   <div class="layout">
@@ -39,12 +41,12 @@
           <button class="tab" id="tabSeat" aria-pressed="false">Sitting up</button>
           <button class="tab" id="tabWalk" aria-pressed="false">Walk-inside</button>
         </div>
-        <button class="play" id="play">Play transformation</button>
+        <button class="play" id="play">Explore transformation concept</button>
       </div>
       <div class="scrub">
         <span>Stroller</span>
         <input type="range" id="t" min="0" max="1000" value="0" aria-label="Transformation progress">
-        <span>Walk inside</span>
+        <span>Future shared-walking mode</span>
       </div>
       <div class="stage" id="stage">
         <div class="labels" id="labels"></div>
@@ -58,22 +60,23 @@
           </div>
         </div>
       </div>
-      <div class="foot">Drag to rotate · scroll or pinch to zoom · Wheelbases (93 cm and 113 cm), track and handle height match the P00036 indoor and outdoor CAD. Styling, materials, accessories and the walk-inside parts are illustrative.</div>
+      <div class="foot">Drag to rotate · Scroll or pinch to zoom · Proposed P00036 configuration with 93 cm and 113 cm wheelbases. Materials, accessories, and transformation components are illustrative.</div>
     </section>
 
     <aside class="panel side" aria-live="polite">
       <div class="pill" id="pill"></div>
       <h2 id="title"></h2>
-      <p class="desc" id="desc"></p>
+      <div class="desc" id="desc"></div>
       <div class="dims" id="dims"></div>
       <ul class="feats" id="feats"></ul>
-      <div class="warning">This is a design render. The wheelbases, track and handle height come from our CAD and optimization; the fabrics, carrycot, accessories, toddler grip, sensor and moving brace were styled by hand. The weight is a target. The stability simulations don't yet include a toddler walking inside the frame.</div>
+      <div class="colorways"><h3>A little character of its own.</h3><p>Inspired by the softer colors and familiar textures of everyday family life. Choose a colorway on the model.</p></div>
+      <div class="warning"><p>This interactive visualization represents our evolving product vision. Its core dimensions draw from the earlier P00036 parametric design, while the carrycot, materials, accessories, and transformation components remain conceptual.</p><p>Our later fixed V3c chassis is the configuration supported by the featured engineering results. The two configurations should not be treated as mechanically equivalent. The proposed toddler-walking mode has not been validated.</p></div>
     </aside>
   </div>
 </div>
 </main>
 <footer class="site-foot"><div class="in">
-  <span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span>
+  <div class="foot-text"><span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span><span class="foot-line">Designed around the moments that make us family.</span></div>
   <nav aria-label="Footer"><a href="index.html">Tour</a><a href="design.html">How it works</a><a href="evidence.html">Evidence</a><a href="about.html">About</a><a href="viewer.html">3D viewer</a></nav>
 </div></footer>
 <script>setTimeout(function(){ if(!window.kinfoldGL){ var s=document.getElementById('stage'); var m=document.createElement('p'); m.className='gl-fail'; m.textContent="The 3D model couldn't load in this browser. Try another browser or network; the details on the right still apply."; s.appendChild(m); } }, 9000);</script>

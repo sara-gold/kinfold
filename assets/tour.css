@@ -65,3 +65,17 @@ body.tour{background:var(--bg)}
   .hero .card{gap:12px;padding:16px 18px}
   .hero .ctas .btn{min-height:42px;padding:8px 16px;font-size:14px}
 }
+
+/* longer copy: validation caveats, the V3c note under the stat, wrapping mode buttons, the closing section */
+.card .caveat{font-size:15px;color:var(--sub);border-left:3px solid var(--wood);padding-left:10px}
+.proof .vs-note{font-size:14px;color:var(--sub);max-width:48ch;border-left:3px solid var(--wood);padding-left:10px}
+.proof .intro{display:grid;gap:12px}
+.hero .card .lead + .lead{margin-top:-4px}
+.modes{flex-wrap:wrap;border-radius:14px}
+.mode{border-radius:10px}
+#closing{background:var(--bg);border-top:1px solid var(--line)}
+#closing .in{max-width:68ch;gap:18px}
+.close-body{display:grid;gap:14px}
+.closing-line{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 20;font-style:italic;font-size:clamp(20px,2.2vw,24px);color:var(--ink);max-width:36ch}
+@media(max-width:600px){.mode{padding:8px 12px;font-size:13px}}
+@media(max-width:600px){.modes{display:grid;justify-self:stretch}.mode{text-align:left}}
