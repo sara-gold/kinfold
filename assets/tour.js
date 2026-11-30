@@ -367,6 +367,9 @@ function frame(now){
   const pulse = reduce ? 0.5 : (now/1600)%1;
   ring.material.opacity = op*0.95; dotMat.opacity = op;
   ring2.scale.setScalar(1+pulse*0.9); ring2.material.opacity = op*0.6*(1-pulse);
+  // once you scroll past the evidence spot, fade the model out so it never sits behind the links below
+  const spot = anchors[anchors.length-1].getBoundingClientRect(), past = innerHeight/2 - (spot.top + spot.height/2);
+  canvas.style.opacity = Math.max(0, Math.min(1, 1 - past/(innerHeight*0.35))).toFixed(3);
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }

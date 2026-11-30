@@ -34,7 +34,8 @@ body.tour{background:var(--bg)}
 .proof .vs div:first-child strong{color:var(--deep)}
 .proof .vs div:last-child strong{color:var(--sub)}
 .proof .vs span,.proof .vs i{font-weight:700;color:var(--sub);font-style:normal;font-size:15px}
-.next{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 40px;align-items:center;border-top:1px solid var(--line);padding-top:32px}
+.next{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 40px;align-items:center;padding-top:24px}
+#gl{transition:opacity .2s linear}
 .viewer-link{display:grid;gap:6px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--cta);border-radius:8px;padding:22px 24px}
 .viewer-link h3::after{content:" →"}
 .viewer-link p{color:var(--sub)}
