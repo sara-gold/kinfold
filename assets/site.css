@@ -162,3 +162,22 @@ td.c.k{font-weight:800;color:var(--deep)}
 .honest{display:grid;gap:8px}
 .stat span b{color:var(--ink)}
 .stat strong.sm{font-size:clamp(26px,3vw,36px);white-space:nowrap;line-height:1.2}
+/* close-up renders of the Kinfold model, shown as round detail lenses */
+.lens{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#ebe2d6;border:1px solid var(--line)}
+.lens.contain{object-fit:contain;padding:7%}
+.page-head.art .in{max-width:var(--max);margin:0 auto;grid-template-columns:minmax(0,1fr) clamp(190px,24vw,300px);column-gap:clamp(24px,6vw,88px);align-items:center}
+.head-text{display:grid;gap:14px;max-width:820px}
+.lens.big{max-width:300px}
+.mode-art{width:96px}
+.side-art{width:min(220px,60%);margin-top:10px}
+.row-head{display:grid;gap:14px;align-content:start;justify-items:start}
+.row-art{width:104px}
+.intro-art{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,20vw,240px);gap:clamp(20px,5vw,64px);align-items:center}
+.intro-art .intro{max-width:70ch}
+.lens.lost{width:150px;margin-bottom:6px}
+@media(max-width:900px){
+  .page-head.art .in{grid-template-columns:1fr}
+  .page-head.art .lens{width:170px;grid-row:1}
+  .intro-art{grid-template-columns:1fr}.intro-art .lens{width:170px}
+  .row-head{grid-template-columns:72px minmax(0,1fr);align-items:center}.row-art{width:72px}
+}
