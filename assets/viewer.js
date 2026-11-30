@@ -279,8 +279,29 @@ const rimPts = (dx=0,z=RIM)=>{ const pts=[]; for(let k=0;k<96;k++){ const a=k/96
 cot.add(tubeFrom(rimPts(), 0.023, P.accent(), 220, true));
 cot.add(tubeFrom(rimPts(0.022,RIM-0.002), 0.0035, P.shell(), 220, true));
 // quilted mattress and a little rounded pillow
-cot.add(rbox(0.54,0.28,0.036,0.017,[COT_X+0.01,0,COT_B+0.075],P.mattress()));
-cot.add(rbox(0.095,0.17,0.032,0.0155,[COT_X+0.24,0,COT_B+0.108],P.pillow()));
+// quilted insert: lies flat as the carrycot mattress; in seat mode (about 6 months on) the back half tilts up into a backrest
+const HINGE = [COT_X+0.02, 0, COT_B+0.075];
+cot.add(rbox(0.26,0.28,0.036,0.017,[COT_X-0.11,0,COT_B+0.075],P.mattress()));          // seat cushion
+const seatBack = new THREE.Group(); seatBack.position.set(...HINGE); cot.add(seatBack);
+seatBack.add(rbox(0.30,0.28,0.036,0.017,[0.15,0,0],P.mattress()));                    // backrest (the other half of the mattress)
+seatBack.add(rbox(0.095,0.17,0.032,0.0155,[0.23,0,0.033],P.pillow()));               // head pillow
+const seatExtras = new THREE.Group(); cot.add(seatExtras);                             // only shown when sitting up
+const backExtras = new THREE.Group(); seatBack.add(backExtras);
+for(const s of [-1,1]){
+  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));      // padded side bolsters
+  backExtras.add(path([[0.25,s*0.06,0.021],[0.14,s*0.05,0.021],[0.02,s*0.03,0.021]],0.0055,P.leather(),16));   // shoulder straps
+  backExtras.add(rbox(0.012,0.022,0.008,0.003,[0.2,s*0.057,0.025],P.shell()));          // shoulder pads
+}
+const BUCKLE = [COT_X-0.05, 0, COT_B+0.1];
+for(const s of [-1,1]){
+  seatExtras.add(path([[COT_X+0.01,s*0.03,COT_B+0.096],[COT_X-0.02,s*0.02,COT_B+0.099],[BUCKLE[0]+0.012,s*0.008,BUCKLE[2]]],0.0055,P.leather(),10));  // shoulder straps meet the buckle
+  seatExtras.add(path([[COT_X-0.005,s*0.13,COT_B+0.11],[COT_X-0.03,s*0.07,COT_B+0.1],[BUCKLE[0],s*0.012,BUCKLE[2]]],0.0055,P.leather(),12));        // lap straps
+}
+seatExtras.add(path([[COT_X-0.19,0,COT_B+0.094],[COT_X-0.12,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.002]],0.0065,P.leather(),12));             // strap between the legs
+seatExtras.add(rbox(0.03,0.036,0.012,0.005,BUCKLE,P.wood()));                                   // buckle
+seatExtras.add(pebble(0.008,0.008,0.003,[BUCKLE[0],0,BUCKLE[2]+0.007],P.pebble()));             // release button
+function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; }
+seatPose(0);
 // tone-on-tone embossed wordmark on the near side
 { const lg = mesh(new THREE.PlaneGeometry(0.15,0.0375), P.emboss()); lg.castShadow = false;
   lg.rotation.x = Math.PI/2; lg.position.set(COT_X-0.17,-0.1845,COT_B+0.118); cot.add(lg); }
@@ -337,37 +358,6 @@ for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/4
 for(const s of [-1,1]) hood.add(pebble(0.017,0.006,0.017,[-0.05,s*(HRY*Math.cos(0.17)+0.004),0.012],P.shell()));
 cot.add(hood);
 
-// ---------- sit-up seat (about 6 months on): swaps with the carrycot on the same mounts, still facing the grandparent ----------
-const seat = new THREE.Group(); scene.add(seat);
-{ const SZ = 0.56;                                   // seat pan height, close to the carrycot base
-  for(const s of [-1,1]){ seat.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,SZ-0.04],[0.02,s*0.16,SZ]],0.013,P.frame(),18));
-    seat.add(pebble(0.03,0.022,0.012,[0.02,s*0.16,SZ+0.004],P.shell())); }
-  seat.add(rbox(0.30,0.36,0.07,0.03,[0.02,0,SZ+0.035],P.body()));            // seat shell
-  seat.add(rbox(0.26,0.30,0.035,0.016,[0.0,0,SZ+0.08],P.pillow()));         // seat cushion
-  const back = new THREE.Group(); back.position.set(0.15,0,SZ+0.05); back.rotation.y = 0.26;   // backrest leans back, away from the baby's face
-  back.add(rbox(0.07,0.36,0.46,0.03,[0,0,0.23],P.body()));
-  back.add(rbox(0.03,0.30,0.40,0.014,[-0.045,0,0.23],P.pillow()));
-  for(const s of [-1,1]) back.add(rbox(0.006,0.022,0.22,0.003,[-0.062,s*0.06,0.2],P.leather()));   // harness straps
-  back.add(pebble(0.008,0.03,0.018,[-0.064,0,0.1],P.wood()));                                    // buckle
-  { const pts=[]; for(let k=0;k<=40;k++){ const a=k/40*Math.PI; pts.push(V(0.0,Math.cos(a)*0.18,0.46+Math.sin(a)*0.025)); }
-    back.add(tubeFrom(pts,0.016,P.accent(),80)); }                                                // padded top edge
-  seat.add(back);
-  for(const s of [-1,1]){                                                       // side wings with piping
-    seat.add(rbox(0.26,0.035,0.2,0.016,[0.03,s*0.175,SZ+0.15],P.body()));
-    seat.add(path([[-0.1,s*0.175,SZ+0.25],[0.03,s*0.178,SZ+0.255],[0.16,s*0.175,SZ+0.25]],0.011,P.accent(),20)); }
-  const foot = new THREE.Group(); foot.position.set(-0.11,0,SZ+0.05); foot.rotation.y = -0.55;    // leg rest and footrest hang toward the grandparent
-  foot.add(rbox(0.035,0.30,0.16,0.012,[0,0,-0.08],P.body()));
-  foot.add(rbox(0.11,0.30,0.022,0.01,[-0.045,0,-0.16],P.body()));
-  seat.add(foot);
-  seat.add(path([[-0.12,-0.19,SZ+0.21],[-0.15,-0.1,SZ+0.24],[-0.16,0,SZ+0.245],[-0.15,0.1,SZ+0.24],[-0.12,0.19,SZ+0.21]],0.011,P.wood(),60));  // bumper bar
-  for(const s of [-1,1]) seat.add(rbox(0.04,0.03,0.05,0.013,[-0.12,s*0.19,SZ+0.2],P.leather()));
-  const sh = new THREE.Group(); sh.position.set(0.19,0,SZ+0.42); sh.scale.set(0.78,0.95,0.8);   // canopy over the baby's head, opening toward the grandparent
-  sh.add(mesh(hoodGeo(HRX,HRY,HRZ), P.body()));
-  sh.add(mesh(hoodGeo(HRX*0.992,HRY*0.99,HRZ*0.99), P.lining()));
-  { const pts=[]; for(let u=0;u<=160;u++){ const th=u/160*Math.PI; pts.push(hp(al0(th),th,1.0)); } sh.add(tubeFrom(pts,0.0065,P.accent(),320)); }
-  for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/40*Math.PI; pts.push(hp(al,th,1.004)); } sh.add(tubeFrom(pts,0.006,P.body(),80)); }
-  seat.add(sh); }
-seat.visible = false;
 
 // ---------- walk-inside parts ----------
 const EXT = 0.0995;  // half of (113.2 - 93.3) cm: indoor -> outdoor wheelbase
@@ -440,15 +430,14 @@ const nursery = new THREE.Group(); nursery.visible = false; scene.add(nursery);
 function fade(g,o){ g.visible = o>0.01; g.traverse(n=>{ const m=n.material; if(!m) return;
   m.userData.bt ??= m.transparent; m.userData.bo ??= m.opacity; m.userData.bd ??= m.depthWrite;
   m.transparent = m.userData.bt || o<0.999; m.opacity = m.userData.bo*o; m.depthWrite = m.userData.bd && o>0.6; }); }
-for(const g of [cot, seat, sleeves]) g.traverse(n=>{ if(n.material){ const role = Object.keys(roles).find(k=>roles[k].includes(n.material)); const c = n.material.clone(); if(role) roles[role].push(c); n.material = c; } });
+for(const g of [cot, sleeves]) g.traverse(n=>{ if(n.material){ const role = Object.keys(roles).find(k=>roles[k].includes(n.material)); const c = n.material.clone(); if(role) roles[role].push(c); n.material = c; } });
 
 // ---------- transformation ----------
 const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
 const seg = (t,a,b) => ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
 function pose(t, S=0){
   const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1), vis=1-seg(t,.1,.3);
-  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis*(1-S));
-  seat.position.copy(cot.position); fade(seat,vis*S);
+  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis); seatPose(S);
   front.position.set(EXT*ext,0,0); rear.position.set(-EXT*ext,0,0);
   placeSleeves(); fade(sleeves, seg(t,.28,.36));
   rearBrace.position.z = brace*0.42; bag.position.set(-0.16*brace,0,0.13*brace);
@@ -492,13 +481,13 @@ const MODES = {
       ['grp','Materials'],['Frame','carbon, matte champagne finish'],['Frame sleeves','soft-touch, padded braces'],['Carrycot','linen-look weave, bouclé liner'],['Grips','vegan leather, beech ends'],['Basket','woven rattan']],
     feats:['Parent-facing carrycot: baby and grandparent can see each other the whole walk','Motors and battery sit inside the rear hubs, under flush soft-touch caps','Grip sensing is planned under the leather, so there is nothing to find or press','The obstacle sensor hides in a pebble housing on the front brace','Pebble buttons with a warm white glow, no screens','A clip-on cup and key holder on the basket, within reach of the grips','Thick soft-touch sleeves and padded braces wrap the lower frame, so knees, toes and little hands only meet rounded surfaces','Felt rainbow on a beech bumper bar, cable-knit blanket included']},
 
-  seat:{pill:'Seat mode · from about 6 months',title:'Seat mode',
-    desc:'Once the baby can sit up without help, usually around 6 months, the carrycot comes off and a seat clips onto the same mounts. The baby still faces the grandparent, now sitting up with a harness, a wooden bumper bar to hold, a leg rest and a canopy.',
-    dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Seat faces','the grandparent'],['Used from','about 6 months, once sitting unaided'],['Used until','the toddler walks inside the frame']],
-    feats:['Same mounts as the carrycot: lift one off, clip the other on','Upright backrest with a harness, padded sides and a soft top edge','Wooden bumper bar with leather clips in front of the baby','Leg rest and footrest angled toward the grandparent','Its own canopy over the baby\'s head']},
+  seat:{pill:'Sitting up · from about 6 months',title:'Sitting-up mode',
+    desc:'Once the baby can sit up without help, usually around 6 months, the back half of the quilted mattress tilts up into a backrest. The baby sits in the same carrycot, under the same canopy, still facing the grandparent.',
+    dims:[['Wheelbase','93.3 cm'],['Wheel track','66.4 cm'],['Grip height','84.1 cm'],['Harness','5-point'],['Used from','about 6 months, once sitting unaided'],['Used until','the toddler walks inside the frame']],
+    feats:['The quilted mattress folds at the middle: the back half becomes a backrest','Padded bolsters on both sides and a small head pillow','Five-point harness: two shoulder straps, two lap straps and one between the legs, meeting at a wooden buckle','Same canopy, bumper bar, rainbow and blanket as the carrycot']},
 
   walk:{pill:'Walk-inside mode · toddler 12–36 months',title:'Walk-inside mode',
-    desc:'Lift off the seat. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
+    desc:'Lift off the carrycot. The frame stretches to its outdoor wheelbase, a soft grip flips up at the front, and the toddler walks inside the frame while the grandparent pushes from the usual handles.',
     dims:[['Wheelbase','113.2 cm (P00036 outdoor)'],['Wheel track','66.4 cm'],['Wheels','4, same as stroller'],['Grandparent grip','84.1 cm'],['Toddler grip','about 49 cm'],['Toddler space','about 50 × 54 cm']],
     feats:['No splitting and no extra wheels: about 1.1 m long, the size of a normal stroller','The toddler moves at the grandparent\'s pace, so neither can pull the other','A sensor under the handlebar is designed to watch the toddler\'s space and brake if they stop, stumble or let go','The basket and rear brace move up, leaving open floor','Motor assist and grip-release brakes work the same as in stroller mode','Same chassis our stability simulations already tested']},
 };

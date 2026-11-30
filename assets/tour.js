@@ -213,8 +213,29 @@ const rimPts = (dx=0,z=RIM)=>{ const pts=[]; for(let k=0;k<96;k++){ const a=k/96
   pts.push(V(COT_X+sq(Math.cos(a),.5)*(PHX*FL+dx), sq(Math.sin(a),.5)*(PHY*FL+dx), z)); } return pts; };
 cot.add(tubeFrom(rimPts(), 0.023, P.accent(), 220, true));
 cot.add(tubeFrom(rimPts(0.022,RIM-0.002), 0.0035, P.shell(), 220, true));
-cot.add(rbox(0.54,0.28,0.036,0.017,[COT_X+0.01,0,COT_B+0.075],P.mattress()));
-cot.add(rbox(0.095,0.17,0.032,0.0155,[COT_X+0.24,0,COT_B+0.108],P.pillow()));
+// quilted insert: lies flat as the carrycot mattress; in seat mode (about 6 months on) the back half tilts up into a backrest
+const HINGE = [COT_X+0.02, 0, COT_B+0.075];
+cot.add(rbox(0.26,0.28,0.036,0.017,[COT_X-0.11,0,COT_B+0.075],P.mattress()));          // seat cushion
+const seatBack = new THREE.Group(); seatBack.position.set(...HINGE); cot.add(seatBack);
+seatBack.add(rbox(0.30,0.28,0.036,0.017,[0.15,0,0],P.mattress()));                    // backrest (the other half of the mattress)
+seatBack.add(rbox(0.095,0.17,0.032,0.0155,[0.23,0,0.033],P.pillow()));               // head pillow
+const seatExtras = new THREE.Group(); cot.add(seatExtras);                             // only shown when sitting up
+const backExtras = new THREE.Group(); seatBack.add(backExtras);
+for(const s of [-1,1]){
+  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));      // padded side bolsters
+  backExtras.add(path([[0.25,s*0.06,0.021],[0.14,s*0.05,0.021],[0.02,s*0.03,0.021]],0.0055,P.leather(),16));   // shoulder straps
+  backExtras.add(rbox(0.012,0.022,0.008,0.003,[0.2,s*0.057,0.025],P.shell()));          // shoulder pads
+}
+const BUCKLE = [COT_X-0.05, 0, COT_B+0.1];
+for(const s of [-1,1]){
+  seatExtras.add(path([[COT_X+0.01,s*0.03,COT_B+0.096],[COT_X-0.02,s*0.02,COT_B+0.099],[BUCKLE[0]+0.012,s*0.008,BUCKLE[2]]],0.0055,P.leather(),10));  // shoulder straps meet the buckle
+  seatExtras.add(path([[COT_X-0.005,s*0.13,COT_B+0.11],[COT_X-0.03,s*0.07,COT_B+0.1],[BUCKLE[0],s*0.012,BUCKLE[2]]],0.0055,P.leather(),12));        // lap straps
+}
+seatExtras.add(path([[COT_X-0.19,0,COT_B+0.094],[COT_X-0.12,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.002]],0.0065,P.leather(),12));             // strap between the legs
+seatExtras.add(rbox(0.03,0.036,0.012,0.005,BUCKLE,P.wood()));                                   // buckle
+seatExtras.add(pebble(0.008,0.008,0.003,[BUCKLE[0],0,BUCKLE[2]+0.007],P.pebble()));             // release button
+function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; }
+seatPose(0);
 { const lg = mesh(new THREE.PlaneGeometry(0.15,0.0375), P.emboss()); lg.castShadow = false;
   lg.rotation.x = Math.PI/2; lg.position.set(COT_X-0.17,-0.1845,COT_B+0.118); cot.add(lg); }
 for(const s of [-1,1]){ cot.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,COT_B-0.02],[0.02,s*0.15,COT_B+0.03]],0.013,P.frame(),18));
@@ -258,37 +279,6 @@ for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/4
   hood.add(tubeFrom(b,0.0045,P.accent(),160,true)); }
 cot.add(hood);
 
-// ---------- sit-up seat (about 6 months on): swaps with the carrycot on the same mounts, still facing the grandparent ----------
-const seat = new THREE.Group(); scene.add(seat);
-{ const SZ = 0.56;                                   // seat pan height, close to the carrycot base
-  for(const s of [-1,1]){ seat.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,SZ-0.04],[0.02,s*0.16,SZ]],0.013,P.frame(),18));
-    seat.add(pebble(0.03,0.022,0.012,[0.02,s*0.16,SZ+0.004],P.shell())); }
-  seat.add(rbox(0.30,0.36,0.07,0.03,[0.02,0,SZ+0.035],P.body()));            // seat shell
-  seat.add(rbox(0.26,0.30,0.035,0.016,[0.0,0,SZ+0.08],P.pillow()));         // seat cushion
-  const back = new THREE.Group(); back.position.set(0.15,0,SZ+0.05); back.rotation.y = 0.26;   // backrest leans back, away from the baby's face
-  back.add(rbox(0.07,0.36,0.46,0.03,[0,0,0.23],P.body()));
-  back.add(rbox(0.03,0.30,0.40,0.014,[-0.045,0,0.23],P.pillow()));
-  for(const s of [-1,1]) back.add(rbox(0.006,0.022,0.22,0.003,[-0.062,s*0.06,0.2],P.leather()));   // harness straps
-  back.add(pebble(0.008,0.03,0.018,[-0.064,0,0.1],P.wood()));                                    // buckle
-  { const pts=[]; for(let k=0;k<=40;k++){ const a=k/40*Math.PI; pts.push(V(0.0,Math.cos(a)*0.18,0.46+Math.sin(a)*0.025)); }
-    back.add(tubeFrom(pts,0.016,P.accent(),80)); }                                                // padded top edge
-  seat.add(back);
-  for(const s of [-1,1]){                                                       // side wings with piping
-    seat.add(rbox(0.26,0.035,0.2,0.016,[0.03,s*0.175,SZ+0.15],P.body()));
-    seat.add(path([[-0.1,s*0.175,SZ+0.25],[0.03,s*0.178,SZ+0.255],[0.16,s*0.175,SZ+0.25]],0.011,P.accent(),20)); }
-  const foot = new THREE.Group(); foot.position.set(-0.11,0,SZ+0.05); foot.rotation.y = -0.55;    // leg rest and footrest hang toward the grandparent
-  foot.add(rbox(0.035,0.30,0.16,0.012,[0,0,-0.08],P.body()));
-  foot.add(rbox(0.11,0.30,0.022,0.01,[-0.045,0,-0.16],P.body()));
-  seat.add(foot);
-  seat.add(path([[-0.12,-0.19,SZ+0.21],[-0.15,-0.1,SZ+0.24],[-0.16,0,SZ+0.245],[-0.15,0.1,SZ+0.24],[-0.12,0.19,SZ+0.21]],0.011,P.wood(),60));  // bumper bar
-  for(const s of [-1,1]) seat.add(rbox(0.04,0.03,0.05,0.013,[-0.12,s*0.19,SZ+0.2],P.leather()));
-  const sh = new THREE.Group(); sh.position.set(0.19,0,SZ+0.42); sh.scale.set(0.78,0.95,0.8);   // canopy over the baby's head, opening toward the grandparent
-  sh.add(mesh(hoodGeo(HRX,HRY,HRZ), P.body()));
-  sh.add(mesh(hoodGeo(HRX*0.992,HRY*0.99,HRZ*0.99), P.lining()));
-  { const pts=[]; for(let u=0;u<=160;u++){ const th=u/160*Math.PI; pts.push(hp(al0(th),th,1.0)); } sh.add(tubeFrom(pts,0.0065,P.accent(),320)); }
-  for(const al of [0.42,0.82]){ const pts=[]; for(let u=0;u<=40;u++){ const th=u/40*Math.PI; pts.push(hp(al,th,1.004)); } sh.add(tubeFrom(pts,0.006,P.body(),80)); }
-  seat.add(sh); }
-seat.visible = false;
 
 // ---------- walk-inside parts ----------
 const EXT = 0.0995, legAng = (dx,dz)=>Math.atan2(dz,dx), TG_ARM = [-0.06,0.21];
@@ -322,7 +312,7 @@ const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.35,0.95), new THREE.Mes
 contact.position.z = 0.007; scene.add(contact);
 
 // ---------- fades and the transformation ----------
-for(const g of [cot, seat, sleeves]) g.traverse(n=>{ if(n.material) n.material = n.material.clone(); });
+for(const g of [cot, sleeves]) g.traverse(n=>{ if(n.material) n.material = n.material.clone(); });
 function fade(g,o){ g.visible = o>0.01; g.traverse(n=>{ const m=n.material; if(!m) return;
   m.userData.bt ??= m.transparent; m.userData.bo ??= m.opacity; m.userData.bd ??= m.depthWrite;
   m.transparent = m.userData.bt || o<0.999; m.opacity = m.userData.bo*o; m.depthWrite = m.userData.bd && o>0.6; }); }
@@ -330,8 +320,7 @@ const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
 const seg = (t,a,b) => ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
 function pose(t, S=0){
   const lift=seg(t,0,.25), ext=seg(t,.28,.6), brace=seg(t,.38,.66), grip=seg(t,.55,.82), end=seg(t,.82,1), vis=1-seg(t,.1,.3);
-  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis*(1-S));
-  seat.position.copy(cot.position); fade(seat,vis*S);
+  cot.position.set(-0.05*lift,0,lift*0.38); fade(cot,vis); seatPose(S);
   front.position.set(EXT*ext,0,0); rear.position.set(-EXT*ext,0,0);
   placeSleeves(); fade(sleeves, seg(t,.28,.36));
   rearBrace.position.z = brace*0.42; bag.position.set(-0.16*brace,0,0.13*brace);
