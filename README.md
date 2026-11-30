@@ -32,3 +32,11 @@ Then open http://localhost:5173.
 3. Deploy. `vercel.json` turns on clean URLs, so `/design` serves `design.html`.
 
 Every push to `main` redeploys automatically.
+
+## Editing the wording
+
+All the text on the site can be edited in one place:
+
+1. Run `python3 tools/make_text_file.py`. It writes `site-text.html`.
+2. Open `site-text.html` in a browser, retype any text, and click **Download edited copy**.
+3. Run `python3 tools/apply_text_file.py ~/Downloads/kinfold-site-text-edited.html` (add `--dry-run` first to preview). It writes every change back into the right page or script, including text repeated across pages.
