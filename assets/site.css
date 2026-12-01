@@ -201,3 +201,23 @@ h1{font-family:"Leckerli One",cursive;font-style:normal;font-weight:400;font-var
 /* page titles drawn as hand lettering: an image of the words, with the words as its alt text */
 h1.title-art{line-height:0;margin-bottom:6px}
 h1.title-art img{display:block;width:min(100%,clamp(300px,42vw,620px));height:auto}
+/* nav links sit on soft blue foam-toy shapes (a block, a ball, a triangle) that tumble apart on hover */
+.site-nav a.foamlink{position:relative;display:inline-grid;place-items:center;padding:7px 15px;margin:0 3px;color:var(--ink);font-weight:800;isolation:isolate;text-decoration:none}
+.foamlink .w{position:relative;z-index:1}
+.foamlink i{position:absolute;z-index:0;display:block;transition:transform .6s cubic-bezier(.3,1.55,.45,1)}
+.foamlink .f1{inset:3px 0;border-radius:13px;background:#C8DBE7;transform:rotate(-2deg)}
+.foamlink .f2{width:14px;height:14px;border-radius:50%;background:#A9C4D6;top:-5px;right:-6px}
+.foamlink .f3{width:17px;height:15px;background:#BCD2E2;clip-path:polygon(50% 0,100% 100%,0 100%);bottom:-5px;left:-7px;transform:rotate(-12deg)}
+.foamlink + .foamlink .f1{transform:rotate(2deg);background:#D3E2EC}
+.foamlink + .foamlink .f2{top:auto;bottom:-6px;right:-4px;background:#BCD2E2}
+.foamlink + .foamlink .f3{bottom:auto;top:-6px;left:-5px;transform:rotate(14deg);background:#A9C4D6}
+.foamlink:hover .f1,.foamlink:focus-visible .f1{transform:translate(3px,7px) rotate(-9deg)}
+.foamlink:hover .f2,.foamlink:focus-visible .f2{transform:translate(18px,-4px) rotate(140deg)}
+.foamlink:hover .f3,.foamlink:focus-visible .f3{transform:translate(-14px,12px) rotate(-80deg)}
+.foamlink + .foamlink:hover .f1{transform:translate(-3px,7px) rotate(9deg)}
+.foamlink + .foamlink:hover .f2{transform:translate(14px,12px) rotate(-120deg)}
+.foamlink + .foamlink:hover .f3{transform:translate(-18px,-2px) rotate(90deg)}
+.foamlink[aria-current=page] .f1{background:#A9C4D6}
+.site-nav a.foamlink[aria-current=page]{text-decoration:none}
+@media(prefers-reduced-motion:reduce){.foamlink i{transition:none}}
+.site-nav a.foamlink:not(.logo):not(.btn){color:var(--ink);font-size:15px}
