@@ -1,12 +1,12 @@
 /* Footprints that walk down the home page: a grown-up in shoes beside a barefoot little one.
    They follow one curving path from the hero down through the page; each print fades out behind them.
-   Drawn on a fixed canvas between the 3D model and the page content. Off for reduced motion. */
+   Drawn on a fixed canvas underneath the 3D model and the page content. Off for reduced motion. */
 (()=>{
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.createElement('canvas');
   cv.className = 'footsteps'; cv.setAttribute('aria-hidden','true');
   const gl = document.getElementById('gl');
-  (gl && gl.parentNode ? gl.parentNode.insertBefore(cv, gl.nextSibling) : document.body.prepend(cv));
+  (gl && gl.parentNode ? gl.parentNode.insertBefore(cv, gl) : document.body.prepend(cv));   // before the 3D canvas, so the feet walk underneath the model
   const g = cv.getContext('2d');
   const INK = '79,106,122', PEAK = 0.38, SPEED = 135, TRAIL = 900;   // px of path per second; how long a trail stays
   let W=0, H=0, dpr=1, pts=[], len=[], total=0, steps=[], head=-1, last=0;

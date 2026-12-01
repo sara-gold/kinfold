@@ -198,3 +198,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 /* the main page title only, in a chunky blue script (Leckerli One, SIL OFL 1.1, self-hosted in assets/fonts); everything below stays serif */
 @font-face{font-family:"Leckerli One";src:url(fonts/leckerli-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 h1{font-family:"Leckerli One",cursive;font-style:normal;font-weight:400;font-variation-settings:normal;letter-spacing:.03em;color:#6F88A0;font-size:clamp(38px,5.2vw,58px);line-height:1.18}
+/* page titles drawn as hand lettering: an image of the words, with the words as its alt text */
+h1.title-art{line-height:0;margin-bottom:6px}
+h1.title-art img{display:block;width:min(100%,clamp(300px,42vw,620px));height:auto}
