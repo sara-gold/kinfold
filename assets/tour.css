@@ -99,12 +99,10 @@ body.tour{background:var(--bg)}
 .xtitle span{font-weight:600;opacity:.8}
 @media(max-width:900px){.xstop{min-height:100dvh}.xlbl{max-width:150px;font-size:12px}.xlbl b{font-size:12px}.xlbl small{display:none}.xtitle{font-size:13px;padding:6px 12px}}
 
-/* scrolling settles on each stop: the camera rests on its key and the text sits fully on screen */
-html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
-.tour .stop{scroll-snap-align:center}
-.tour #after-tour{scroll-snap-align:center}
-.tour #closing{scroll-snap-align:start}
-.tour .site-foot{scroll-snap-align:end}
+/* scrolling is free everywhere, so people can stop between texts; only the exploded views
+   settle into place, and only when you stop scrolling close to one (proximity, not mandatory) */
+html:has(body.tour){scroll-snap-type:y proximity;scroll-padding-top:0}
+.tour .xstop{scroll-snap-align:center}
 
 /* the transformation stop: four numbered changes */
 .card .changes{margin:0;padding-left:1.3em;display:grid;gap:6px;color:var(--sub);font-size:16px}
