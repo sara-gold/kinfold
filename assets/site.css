@@ -233,5 +233,5 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(26vh,2
 @media(prefers-reduced-motion:reduce){.foamlink i{transition:none}}
 @media(max-width:700px){.site-nav a.foamlink{padding:7px 14px}.site-nav a.foamlink:not(.logo):not(.btn){font-size:15px}}
 /* key phrases get a soft light-brown highlighter, so skimming picks up the point of each paragraph */
-mark{background:linear-gradient(transparent 38%,color-mix(in oklch,var(--wood) 70%,transparent) 38%,color-mix(in oklch,var(--wood) 70%,transparent) 92%,transparent 92%);color:inherit;padding:0 .12em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.robotic mark{background:linear-gradient(transparent 38%,color-mix(in oklch,var(--sky) 90%,white) 38%,color-mix(in oklch,var(--sky) 90%,white) 92%,transparent 92%)}
+mark{background:linear-gradient(transparent 68%,color-mix(in oklch,var(--wood) 80%,transparent) 68%,color-mix(in oklch,var(--wood) 80%,transparent) 96%,transparent 96%);color:inherit;padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.robotic mark{background:linear-gradient(transparent 68%,color-mix(in oklch,var(--deep) 30%,transparent) 68%,color-mix(in oklch,var(--deep) 30%,transparent) 96%,transparent 96%)}
