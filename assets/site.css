@@ -236,13 +236,15 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(26vh,2
 /* key phrases get a soft light-brown highlighter, so skimming picks up the point of each paragraph */
 mark{background:linear-gradient(transparent 68%,color-mix(in oklch,var(--wood) 80%,transparent) 68%,color-mix(in oklch,var(--wood) 80%,transparent) 96%,transparent 96%);color:inherit;padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .robotic mark{background:linear-gradient(transparent 68%,color-mix(in oklch,var(--deep) 30%,transparent) 68%,color-mix(in oklch,var(--deep) 30%,transparent) 96%,transparent 96%)}
-/* when the opening section is scrolled past, Evidence and About move from the top bar to a column on the right */
-.site-nav a.foamlink{transition:opacity .35s ease,translate .45s cubic-bezier(.3,1.3,.5,1)}
-body.docked .site-nav a.foamlink{opacity:0;translate:0 40px;pointer-events:none}
-.side-dock{position:fixed;right:clamp(14px,2vw,34px);top:50%;z-index:11;display:grid;gap:30px;justify-items:center;
-  transform:translateY(-50%);opacity:0;pointer-events:none;translate:0 -60px;transition:opacity .4s ease .1s,translate .6s cubic-bezier(.3,1.35,.5,1) .1s}
-body.docked .side-dock{opacity:1;pointer-events:auto;translate:0 0}
-.side-dock a.foamlink{position:relative;display:inline-grid;place-items:center;width:140px;height:60px;font-weight:800;color:#fff;font-size:17px;text-decoration:none;isolation:isolate;text-shadow:0 1px 2px rgba(47,67,80,.45)}
-.side-dock a.foamlink:hover .w,.side-dock a.foamlink:focus-visible .w{color:#4F6A7A;text-shadow:none}
-@media(max-width:900px){.side-dock{display:none}body.docked .site-nav a.foamlink{opacity:1;translate:none;pointer-events:auto}}
-@media(prefers-reduced-motion:reduce){.side-dock,.site-nav a.foamlink{transition:opacity .2s}}
+/* the top bar is roomy at the top of the page and shrinks to a slimmer bar once you scroll (assets/navshrink.js) */
+.site-nav .in{transition:padding .4s ease}
+.site-nav .logo{transition:font-size .4s ease}
+.site-nav a.foamlink{transition:scale .4s ease}
+body:not(.nav-small) .site-nav .in{padding-top:22px;padding-bottom:22px}
+body:not(.nav-small) .site-nav .logo{font-size:28px}
+body:not(.nav-small) .site-nav a.foamlink{scale:1.12}
+body.nav-small .site-nav .in{padding-top:4px;padding-bottom:4px}
+body.nav-small .site-nav .logo{font-size:19px}
+body.nav-small .site-nav a.foamlink{scale:.78;height:40px;margin-top:0;margin-bottom:0}
+.site-nav a.foamlink{transition:scale .4s ease,height .4s ease}
+@media(prefers-reduced-motion:reduce){.site-nav .in,.site-nav .logo,.site-nav a.foamlink{transition:none}}
