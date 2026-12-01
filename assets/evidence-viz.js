@@ -21,16 +21,30 @@
     requestAnimationFrame(()=>{const b=g.getBBox();el('rect',{x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12,fill:'transparent'},g)});
     return g};
 
-  /* 62%: one plain pie. Deep blue is the bending V3c no longer has; sky is what remains of V2c's. */
+  /* 62%: a pie as a thick wooden disc. Walnut is the bending V3c no longer has; maple is the 38% that remains. */
   function pie(host){
-    const svg=el('svg',{viewBox:'14 14 212 228',role:'img','aria-label':'Pie chart: 62 percent of V2c upright bending removed in V3c, 38 percent remains.'},host);
-    const cx=118,cy=118,R=96,r=R/2,Cc=2*Math.PI*r;
-    ground(svg,cx,cy+R+12,R*.8);
+    const svg=el('svg',{viewBox:'0 0 240 200',role:'img','aria-label':'Pie chart: 62 percent of V2c upright bending removed in V3c, 38 percent remains.'},host);
+    const cx=120,cy=82,R=104,k=.58,H=26, A0=-Math.PI/2;
+    ground(svg,cx,cy+R*k+H+8,R*.9);
     const g=jig(svg,'pie');
-    el('circle',{cx,cy,r:R,fill:'#F8EFDF'},g);
-    const slice=el('circle',{cx,cy,r,fill:'none',stroke:'#A57C52','stroke-width':R,'stroke-dasharray':`${reduce?Cc*.62:0} ${Cc}`,transform:`rotate(-90 ${cx} ${cy})`},g);
-    el('circle',{cx,cy,r:R,fill:'none',stroke:'#B98F62','stroke-width':4},g);
-    return ()=>{slice.style.transition='stroke-dasharray 1.3s cubic-bezier(.3,.8,.3,1)';requestAnimationFrame(()=>slice.setAttribute('stroke-dasharray',`${Cc*.62} ${Cc}`))};
+    const P=t=>[cx+R*Math.cos(t), cy+R*k*Math.sin(t)];
+    const arc=(t0,t1,dy=0)=>{let d='';const n=Math.max(2,Math.ceil(Math.abs(t1-t0)/.05));for(let q=0;q<=n;q++){const t=t0+(t1-t0)*q/n,[x,y]=P(t);d+=(q?'L':'M')+x.toFixed(1)+' '+(y+dy).toFixed(1)}return d};
+    const side=(t0,t1)=>{t0=Math.max(0,t0);t1=Math.min(Math.PI,t1);if(t1<=t0)return '';
+      const top=arc(t0,t1), [x1,y1]=P(t1), [x0,y0]=P(t0);
+      let back='';const n=Math.ceil((t1-t0)/.05);for(let q=n;q>=0;q--){const t=t0+(t1-t0)*q/n,[x,y]=P(t);back+='L'+x.toFixed(1)+' '+(y+H).toFixed(1)}
+      return top+back+'Z'};
+    const sideW=el('path',{fill:'#8A6440'},g), sideM=el('path',{fill:'#D9C3A0'},g);
+    const topM=el('ellipse',{cx,cy,rx:R,ry:R*k,fill:'#F3E6D0'},g);
+    const topW=el('path',{fill:'#A57C52'},g);
+    el('ellipse',{cx,cy,rx:R,ry:R*k,fill:'none',stroke:'#fff','stroke-width':1.5,opacity:.35},g);
+    for(let r=.25;r<1;r+=.25)el('ellipse',{cx,cy,rx:R*r,ry:R*k*r,fill:'none',stroke:'#7A5A3C','stroke-width':.8,opacity:.12},g);
+    const set=f=>{const t1=A0+2*Math.PI*.62*f;
+      topW.setAttribute('d',f>0?`M${cx} ${cy} `+arc(A0,t1).replace('M','L')+'Z':'');
+      sideW.setAttribute('d',side(0,Math.min(Math.PI,t1)) );
+      sideM.setAttribute('d',side(Math.max(0,t1),Math.PI));
+      if(t1<0){sideM.setAttribute('d',side(0,Math.PI));sideW.setAttribute('d','')}};
+    set(reduce?1:0);
+    return ()=>{const t0=performance.now();const step=t=>{const q=Math.min(1,(t-t0)/1300);set(1-Math.pow(1-q,3));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
   }
 
   /* 3 architectures: vintage wooden alphabet blocks, letters and edges in rust, blue and sage */
@@ -62,10 +76,13 @@
     ground(svg,92,284,50);
     const tiltG=el('g',{transform:'rotate(-15 90 280)'},svg);
     const g=jig(el('g',{class:'drop',style:'--i:0'},tiltG),'cane');
+    const defs=el('defs',{},svg), lg=el('linearGradient',{id:id('cn'),x1:81,y1:0,x2:99,y2:0,gradientUnits:'userSpaceOnUse'},defs);
+    [[0,'#B8925F'],[.3,'#F1DDB8'],[.55,'#E2C79F'],[1,'#A9844F']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},lg));
     const crook='M90 278 V62 a28 28 0 0 0 -56 0 v16';
-    el('path',{d:crook,fill:'none',stroke:C.woodDk,'stroke-width':17,'stroke-linecap':'round'},g);
-    el('path',{d:crook,fill:'none',stroke:C.wood,'stroke-width':11,'stroke-linecap':'round'},g);
-    el('path',{d:'M86 268 V70',fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-linecap':'round',opacity:.35},g);
+    el('path',{d:crook,fill:'none',stroke:'#9E7A4A','stroke-width':19,'stroke-linecap':'round'},g);
+    el('path',{d:crook,fill:'none',stroke:C.wood,'stroke-width':15,'stroke-linecap':'round'},g);
+    el('path',{d:'M90 278 V62',fill:'none',stroke:`url(#${lg.id})`,'stroke-width':15,'stroke-linecap':'round'},g);
+    el('path',{d:'M38 76 v-14 a24 24 0 0 1 24 -24',fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round',opacity:.45},g);
     el('rect',{x:80,y:118,width:20,height:12,rx:5,fill:C.leather},g);
     el('rect',{x:80,y:136,width:20,height:5,rx:2.5,fill:C.leather,opacity:.8},g);
     el('rect',{x:79,y:266,width:22,height:18,rx:6,fill:C.ink,opacity:.72},g);
@@ -76,10 +93,14 @@
     const svg=el('svg',{viewBox:'0 0 360 290',role:'img','aria-label':'A wooden abacus with 38 beads counted across: three rods of 10 and one of 8.'},host);
     const defs=el('defs',{},svg);
     const bead=['#C9826B','#D9A441','#B0563F','#C08A56'].map(b=>shine(defs,b));
-    const wood=(x,y,w,h,r)=>{el('rect',{x,y,width:w,height:h,rx:r,fill:'#D9BE93'},svg);el('rect',{x:x+2,y:y+2,width:w-4,height:h*.45,rx:r,fill:'#EBD7B4'},svg)};
+    const wood=(x,y,w,h,r,vertical)=>{
+      el('rect',{x:x+3,y:y+4,width:w,height:h,rx:r,fill:'#B89566'},svg);   // shaded depth
+      el('rect',{x,y,width:w,height:h,rx:r,fill:'#DCC197'},svg);
+      if(vertical)el('rect',{x:x+3,y:y+3,width:w*.35,height:h-6,rx:r,fill:'#F0DEBE'},svg);
+      else el('rect',{x:x+3,y:y+2,width:w-6,height:h*.4,rx:r,fill:'#F0DEBE'},svg)};
     ground(svg,180,272,150);
     wood(30,252,300,22,5);            // base
-    wood(52,40,22,216,4); wood(286,40,22,216,4);   // uprights
+    wood(52,40,22,216,4,true); wood(286,40,22,216,4,true);   // uprights
     wood(60,46,240,12,6);             // top rail
     const T=88, gap=40;
     [10,10,10,8].forEach((cnt,k)=>{const y=T+k*gap;
