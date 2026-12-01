@@ -179,29 +179,21 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .kstats .stat span{color:var(--sub);font-size:15px;max-width:30ch}
 .kstats .stat span b{color:var(--ink)}
 .stat-art{height:clamp(120px,13vw,170px);width:100%;display:flex;align-items:flex-end;perspective:600px}
-.stat-art svg{display:block;height:100%;width:auto;max-width:100%;overflow:visible;transition:transform .25s ease-out,translate .35s cubic-bezier(.3,1.6,.5,1),filter .35s;filter:drop-shadow(0 10px 10px rgba(90,68,52,.16)) drop-shadow(0 2px 2px rgba(90,68,52,.10))}
-.stat-art:hover svg{translate:0 -8px;filter:drop-shadow(0 18px 14px rgba(90,68,52,.18)) drop-shadow(0 3px 3px rgba(90,68,52,.10))}
 .stat-art{cursor:pointer}
 .kstats .stat-line{grid-column:1/-1;justify-self:stretch;width:100%;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:24px;padding-top:26px;border-top:1px solid var(--line)}
 .kstats .stat-line span{max-width:60ch}
 @media(max-width:900px){.kstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.kstats .stat-line{grid-template-columns:1fr}}
-.blk-letter{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:600}
-.jig{transform-box:fill-box;transform-origin:50% 100%;cursor:pointer}
-.jig.pie{transform-origin:50% 50%}
-.jig:hover,.jig.ring{animation:jingle .65s ease-in-out}
-.jig.row:hover,.jig.row.ring{animation:rattle .5s ease-in-out}
+/* rendered objects (assets/stats): they carry their own soft shadow, so no CSS drop-shadow */
+.stat-art img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left bottom;transition:transform .25s ease-out,translate .45s cubic-bezier(.3,1.45,.5,1),opacity .3s}
+.stat-art:hover img{translate:0 -8px}
+.jig{transform-origin:50% 100%;cursor:pointer}
+.jig.pie{transform-origin:50% 60%}
+.jig.ring{animation:jingle .65s ease-in-out}
 .stat-art:hover .jig{animation:jingle .8s ease-in-out infinite}
-.stat-art:hover .jig.row{animation:rattle .55s ease-in-out infinite}
-.stat-art:hover .drop:nth-child(2) .jig{animation-delay:.08s}
 @keyframes jingle{0%{rotate:0deg}15%{rotate:-8deg}30%{rotate:7deg}45%{rotate:-5deg}60%{rotate:3deg}78%{rotate:-1.5deg}100%{rotate:0deg}}
-@keyframes rattle{0%,100%{translate:0 0}20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
-.drop,.bead{transform-box:fill-box}
-.stat:not(.in) .drop{opacity:0;translate:0 -30px}
-.stat.in .drop{transition:translate .7s cubic-bezier(.3,1.45,.5,1) calc(var(--i)*.18s),opacity .3s calc(var(--i)*.18s)}
-.stat:not(.in) .bead{opacity:0;translate:80px 0}
-.stat.in .bead{transition:translate .6s cubic-bezier(.2,.9,.3,1) calc(var(--i)*25ms),opacity .3s calc(var(--i)*25ms)}
-@media(prefers-reduced-motion:reduce){.stat-art svg{transform:none!important}.stat *{transition:none!important;opacity:1!important;translate:none!important}.jig,.stat:hover .jig{animation:none!important}}
+.stat:not(.in) .stat-art img{opacity:0;translate:0 -30px}
+@media(prefers-reduced-motion:reduce){.stat-art img{transform:none!important;transition:none!important;opacity:1!important;translate:none!important}.jig,.stat-art:hover .jig{animation:none!important}}
 
 /* the main page title only, in a chunky blue script (Leckerli One, SIL OFL 1.1, self-hosted in assets/fonts); everything below stays serif */
 @font-face{font-family:"Leckerli One";src:url(fonts/leckerli-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}

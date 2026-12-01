@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- Renders the four evidence-page objects (alphabet blocks, pie, cane, abacus) with the same lighting,
+     tone mapping and materials as the home-page Kinfold model, as transparent cut-outs.
+     Open via the local preview server: /tools/render-stats.html. ?save=<url> POSTs each image to that url. -->
+<meta charset="utf-8"><title>Render evidence objects</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,0..100&display=swap">
+<style>body{margin:0;background:#f3ede5;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;padding:24px}img{height:170px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const H = 480;                                   // output height in pixels (the page shows them at up to 170px)
+const canvas = document.createElement('canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+// ---------- the model's textures and materials (copied from assets/tour.js) ----------
+let seed = 7; const rnd = ()=>{ seed = (seed*16807)%2147483647; return seed/2147483647; };
+function canvasTex(size, draw, {repeat=[1,1], srgb=true, h=size}={}){
+  const c = document.createElement('canvas'); c.width = size; c.height = h; draw(c.getContext('2d'),size,h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
+  if(srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const woodDraw = base => (g,s)=>{ g.fillStyle=base; g.fillRect(0,0,s,s);
+  for(let k=0;k<70;k++){ const y=rnd()*s; g.strokeStyle=`rgba(150,105,62,${.08+rnd()*.18})`; g.lineWidth=.6+rnd()*1.8;
+    g.beginPath(); for(let x=0;x<=s;x+=8){ const yy=y+Math.sin(x/s*Math.PI*2*(1+k%3)+k)*3; x?g.lineTo(x,yy):g.moveTo(x,yy); } g.stroke(); } };
+const wood = canvasTex(256, woodDraw('#e6cfaa'));
+const leatherBump = canvasTex(128,(g,s)=>{ g.fillStyle='#e8e8e8'; g.fillRect(0,0,s,s); for(let k=0;k<4000;k++){ const v=200+rnd()*55|0; g.fillStyle=`rgb(${v},${v},${v})`; g.fillRect(rnd()*s,rnd()*s,1.5,1.5); } }, {repeat:[4,2], srgb:false});
+const blob = canvasTex(256,(g,s)=>{ const gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2); gr.addColorStop(0,'#aaa'); gr.addColorStop(.5,'#555'); gr.addColorStop(1,'#000'); g.fillStyle=gr; g.fillRect(0,0,s,s); },{srgb:false});
+const M = o => new THREE.MeshPhysicalMaterial({envMapIntensity:.65, ...o});
+const W = '#ffffff';
+const P = {
+  frame:   () => M({color:'#d8c7b0',metalness:.18,roughness:.56,clearcoat:.2,clearcoatRoughness:.65}),
+  shell:   () => M({color:'#f1ebe2',roughness:.8,sheen:.5,sheenRoughness:.8,sheenColor:new THREE.Color(W)}),
+  tire:    () => M({color:'#8f8279',roughness:.92}),
+  leather: () => M({color:'#c49a72',roughness:.55,sheen:.35,sheenColor:new THREE.Color('#ffe9d2'),clearcoat:.12,clearcoatRoughness:.6,bumpMap:leatherBump,bumpScale:.6}),
+  wood:    (map=wood) => M({color:W,map,roughness:.6,clearcoat:.25,clearcoatRoughness:.55}),
+  metal:   () => M({color:'#d9d6d0',metalness:.7,roughness:.32}),
+  felt:    c  => M({color:c,roughness:1,sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(W)}),
+};
+const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+function mesh(geo, mat){ const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m; }
+function orient(m,A,B){ const d=B.clone().sub(A); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); return m; }
+function rod(a,b,r,mat){ const A=V(...a),B=V(...b); return orient(mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),24), mat),A,B); }
+function rbox(sx,sy,sz,r,pos,mat){ const m = mesh(new RoundedBoxGeometry(sx,sy,sz,5,r), mat); m.position.set(...pos); return m; }
+
+// a fresh scene lit exactly like the home-page model, with its shadow catcher and soft contact shadow
+function stage(){
+  const scene = new THREE.Scene(); scene.environment = envTex;
+  const key = new THREE.DirectionalLight(0xfff1e4,1.05); key.position.set(1.6,-1.3,3.6); key.castShadow = true; key.shadow.mapSize.set(2048,2048);
+  Object.assign(key.shadow.camera,{left:-.6,right:.6,top:.6,bottom:-.6,near:.5,far:8}); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.01; key.shadow.radius = 4;
+  const fill = new THREE.DirectionalLight(0xfff8f0,0.35); fill.position.set(-2.5,1.5,1.6);
+  scene.add(key, fill, new THREE.HemisphereLight(0xfff7ee,0xd5c1a6,1.05));
+  const sc = new THREE.Mesh(new THREE.PlaneGeometry(4,4), new THREE.ShadowMaterial({opacity:.11, color:0x4a3626})); sc.receiveShadow = true; scene.add(sc);
+  return scene; }
+function contact(scene, sx, sy, x=0, y=0, op=.28){
+  const c = new THREE.Mesh(new THREE.PlaneGeometry(sx,sy), new THREE.MeshBasicMaterial({color:0x5a4434,alphaMap:blob,transparent:true,opacity:op,depthWrite:false}));
+  c.position.set(x,y,0.001); scene.add(c); }
+
+// ---------- 3: alphabet blocks F, T, D (fixed, telescoping, detachable) ----------
+function blocks(){
+  const scene = stage(), S = 0.1;
+  [['F','#4f6a7a',-0.13,-8],['T','#a8643f',0,5],['D','#6f8462',0.13,-3]].forEach(([L,ink,x,rot])=>{
+    const g = new THREE.Group(); g.position.set(x,0,S/2); g.rotation.z = rot*Math.PI/180; scene.add(g);
+    g.add(rbox(S,S,S,0.011,[0,0,0],P.wood()));
+    // letter and double border, printed on every visible face, slightly raised so they catch the light
+    const face = canvasTex(256,(c,s)=>{ c.clearRect(0,0,s,s); c.strokeStyle=ink; c.lineJoin='round';
+      c.lineWidth=11; c.strokeRect(22,22,s-44,s-44); c.globalAlpha=.55; c.lineWidth=4; c.strokeRect(40,40,s-80,s-80); c.globalAlpha=1;
+      c.fillStyle=ink; c.font='700 150px Fraunces, Georgia, serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(L,s/2,s/2+10); });
+    const mat = M({map:face,transparent:true,roughness:.55,clearcoat:.3,polygonOffset:true,polygonOffsetFactor:-2});
+    // front, right and top faces: each plane faces out along its normal, with the letter upright
+    for(const [n,up] of [[[0,-1,0],[0,0,1]],[[1,0,0],[0,0,1]],[[0,0,1],[0,1,0]]]){
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(S*.94,S*.94), mat), N = V(...n);
+      p.position.copy(N).multiplyScalar(S/2+0.0006); p.up.set(...up); p.lookAt(p.position.clone().add(N)); g.add(p); }
+  });
+  contact(scene,0.5,0.2,0,0,.22);
+  return {scene, dir:[0.55,-1.5,0.75], look:[0,0,0.045]}; }
+
+// ---------- 62%: a thick wooden disc, walnut for the bending removed, maple for the 38% that remains ----------
+function pie(){
+  const scene = stage(), R = 0.16, T = 0.045, f = 0.62;
+  const walnut = canvasTex(256, woodDraw('#a87d55'));
+  const sector = (a0,a1)=>{ const s = new THREE.Shape(); s.moveTo(0,0); s.absarc(0,0,R,a0,a1,false); s.lineTo(0,0);
+    return new THREE.ExtrudeGeometry(s,{depth:T,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:5,curveSegments:96}); };
+  const start = Math.PI/2 - 2*Math.PI*f;           // the walnut piece runs clockwise from twelve o'clock
+  const wal = mesh(sector(start, Math.PI/2), P.wood(walnut)); wal.position.z = 0.006; scene.add(wal);
+  const map = mesh(sector(Math.PI/2, start + 2*Math.PI), P.wood()); map.position.z = 0.006; scene.add(map);
+  contact(scene,0.46,0.46,0,0,.25);
+  return {scene, dir:[0.5,-1.2,1.05], look:[0,0,0.02]}; }
+
+// ---------- 107: a walking cane, wood with a leather band and a rubber tip ----------
+function cane(){
+  const scene = stage(), r = 0.011, L = 0.5, rc = 0.045;
+  const pts = [V(0,0,0.012), V(0,0,L)];
+  for(let i=1;i<=24;i++){ const a = i/24*Math.PI; pts.push(V(-rc+rc*Math.cos(a),0,L+rc*Math.sin(a))); }
+  pts.push(V(-2*rc,0,L-0.03));
+  const curve = new THREE.CatmullRomCurve3(pts,false,'centripetal');
+  const g = new THREE.Group(); scene.add(g);
+  g.add(mesh(new THREE.TubeGeometry(curve,160,r,24,false), P.wood()));
+  const cap = mesh(new THREE.SphereGeometry(r,24,16), P.wood()); cap.position.copy(pts[pts.length-1]); g.add(cap);
+  g.add(rod([0,0,L*0.78],[0,0,L*0.78+0.03],r*1.14,P.leather()));
+  g.add(rod([0,0,L*0.74],[0,0,L*0.74+0.008],r*1.12,P.leather()));
+  const tip = rod([0,0,0],[0,0,0.034],r*1.18,P.tire()); g.add(tip);
+  g.rotation.y = -0.2;                             // leaning, as if just picked up
+  contact(scene,0.16,0.08,0.01,0,.3);
+  return {scene, dir:[0.4,-1.6,0.35], look:[-0.03,0,0.27]}; }
+
+// ---------- 38: an upright wooden abacus with metal rods and soft felt beads, one per claim ----------
+function abacus(){
+  const scene = stage(), w = 0.34, h = 0.3, d = 0.06;
+  scene.add(rbox(w+0.06,d+0.03,0.022,0.008,[0,0,0.011],P.wood()));                       // base
+  for(const s of [-1,1]) scene.add(rbox(0.022,0.03,h,0.008,[s*w/2,0,0.022+h/2],P.wood())); // uprights
+  scene.add(rbox(w+0.022,0.03,0.018,0.008,[0,0,0.022+h-0.009],P.wood()));                // top rail
+  const cols = ['#c7dbe7','#eadba6','#efc9bb','#b9c6a8'];
+  [10,10,10,8].forEach((n,k)=>{ const z = 0.022+h-0.06-k*0.058;
+    scene.add(rod([-w/2,0,z],[w/2,0,z],0.0032,P.metal()));
+    const mat = P.felt(cols[k]);
+    for(let i=0;i<n;i++){ const b = mesh(new THREE.SphereGeometry(1,32,20), mat); b.scale.set(0.0085,0.016,0.016);
+      b.position.set(-w/2+0.024+i*0.0185,0,z); scene.add(b); } });
+  contact(scene,0.56,0.2,0,0,.25);
+  return {scene, dir:[0.35,-1.6,0.45], look:[0,0,0.16]}; }
+
+// ---------- render each, auto-cropped to the object and its shadow ----------
+async function shot(name, build){
+  const {scene, dir, look} = build();
+  const cam = new THREE.PerspectiveCamera(22,1,0.01,20); cam.up.set(0,0,1);
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3(); scene.traverse(o=>{ if(o.isMesh && o.castShadow) box.expandByObject(o); });
+  const r = box.getBoundingSphere(new THREE.Sphere()).radius;
+  const D = V(...dir).normalize().multiplyScalar(r/Math.sin(THREE.MathUtils.degToRad(11))*1.05);
+  cam.position.copy(V(...look)).add(D); cam.lookAt(V(...look));
+  const N = 1400; renderer.setSize(N,N,false); cam.aspect = 1; cam.updateProjectionMatrix();
+  renderer.render(scene,cam);
+  // crop to visible pixels plus a margin, then scale to the output height
+  const tmp = document.createElement('canvas'); tmp.width = N; tmp.height = N; const tc = tmp.getContext('2d'); tc.drawImage(canvas,0,0);
+  // the shadow catcher leaves a faint haze (alpha under ~5%) across the whole floor: clear it so no box shows on the page
+  const id = tc.getImageData(0,0,N,N), px = id.data; let x0=N,y0=N,x1=0,y1=0;
+  for(let k=3;k<px.length;k+=4){ const a = px[k]; px[k] = a<=14 ? 0 : a<60 ? Math.round((a-14)*60/46) : a; }
+  tc.putImageData(id,0,0);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(px[(y*N+x)*4+3]>6){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  const m = 10; x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(N-1,x1+m); y1=Math.min(N-1,y1+m);
+  const cw = x1-x0+1, ch = y1-y0+1, k = H/ch, out = document.createElement('canvas'); out.width = Math.round(cw*k); out.height = H;
+  out.getContext('2d').drawImage(tmp,x0,y0,cw,ch,0,0,out.width,out.height);
+  const b = await new Promise(r=>out.toBlob(r,'image/webp',0.9));
+  const img = new Image(); img.src = URL.createObjectURL(b); img.title = name; document.body.appendChild(img);
+  const save = new URLSearchParams(location.search).get('save');
+  if(save) await fetch(save.replace(/\/$/,'')+'/'+name+'.webp',{method:'POST',body:b});
+  return [name, out.width, out.height, b.size]; }
+
+await document.fonts.load('700 150px Fraunces');
+window.results = [await shot('stat-blocks',blocks), await shot('stat-pie',pie), await shot('stat-cane',cane), await shot('stat-abacus',abacus)];
+document.title = 'done';
+</script>
