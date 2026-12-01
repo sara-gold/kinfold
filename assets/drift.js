@@ -4,7 +4,7 @@
 (()=>{
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const LAYERS = [                       // selector, how far it drifts (px at the edge of the screen)
-    ['h1', 16], ['.hero .lead, .hero .status', 9], ['.mode-rail', 14],
+    ['h1', 16], ['.hero .lead, .hero .status, .hero .firsts', 9], ['.mode-rail', 14],
     ['.stop .card', 10], ['.page-head .in > :not(h1)', 8], ['.page-head .model, .page-head figure, .page-head img:not(h1 img)', 18],
     ['.band .intro', 7], ['.kstats .stat', 12], ['.band .in > :not(.intro):not(.kstats)', 6],
   ];

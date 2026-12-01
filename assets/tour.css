@@ -154,3 +154,7 @@ html:has(body.tour){scroll-snap-type:y proximity;scroll-padding-top:0}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(5px) rotate(-1.6deg)}50%{transform:translateY(10px) rotate(0deg)}75%{transform:translateY(5px) rotate(1.6deg)}}
 @media(max-width:900px){.scroll-doodle{display:none}}
 @media(prefers-reduced-motion:reduce){.scroll-doodle .dash,.scroll-doodle .wig{animation:none}}
+/* hero: what Kinfold offers each generation, then both */
+.hero .firsts{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:40ch;font-size:clamp(17px,1.3vw,20px);line-height:1.5;color:var(--sub);background:color-mix(in oklch,var(--bg) 94%,transparent);box-shadow:0 0 22px 16px color-mix(in oklch,var(--bg) 94%,transparent);border-radius:28px}
+.hero .firsts b{color:var(--ink)}
+@media(max-width:900px){.hero .firsts{max-width:none}}
