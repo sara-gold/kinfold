@@ -61,7 +61,6 @@ window.CHAPTERS = [
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 document.getElementById('stops').innerHTML = CHAPTERS.map((c,i)=>`
   <section class="stop" id="c${i}" data-k="${i+1}"><div class="wrap"><article class="card">
-    <span class="chapter">${esc(c.label)}</span>
     <h2>${esc(c.title)}</h2>
     ${c.body.map(p=>`<p>${esc(p)}</p>`).join('')}
     ${c.steps?`<ol class="changes">${c.steps.map(([t,d])=>`<li><b>${esc(t)}</b> ${esc(d)}</li>`).join('')}</ol>`:''}
@@ -70,7 +69,6 @@ document.getElementById('stops').innerHTML = CHAPTERS.map((c,i)=>`
     ${c.chips?`<div class="spec">${c.chips.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
   </article></div></section>${[].concat(c.x||[]).map((x,j)=>`
   <section class="stop xstop" id="c${i}x${j?j+1:''}"><div class="wrap"><article class="card">
-    <span class="chapter">${esc(x.kicker||'Exploded view')}</span>
     <h3>${esc(x.title)}</h3>
     <p>${esc(x.body)}</p>
     ${x.more?`<p>${esc(x.more)}</p>`:''}
