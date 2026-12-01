@@ -45,12 +45,12 @@
 
   <section class="band alt" id="metrics"><div class="in">
     <div class="intro"><h2>The decisions behind the details.</h2></div>
-    <div class="stats three">
-      <div class="stat"><strong>3</strong><span><b>Chassis architectures.</b> Fixed, telescoping, and detachable configurations evaluated through comparative computational engineering.</span></div>
-      <div class="stat"><strong>62%</strong><span>Reduction in calculated upright bending after revising the diagonal brace placement in our fixed V3c chassis, relative to V2c.</span></div>
-      <div class="stat"><strong>0.085%</strong><span>Modeled stability-boundary crossings under restricted intended-use assumptions for V3c.</span></div>
-      <div class="stat"><strong>107</strong><span>Passing automated software tests across our V1–V3 engineering framework.</span></div>
-      <div class="stat"><strong>38</strong><span>Quantitative claims checked against our engineering results.</span></div>
+    <div class="viz">
+      <figure class="vz vz-wide"><div class="vz-num"><strong>62%</strong><span>less upright bending</span></div><div class="vz-art" data-viz="bending"></div><figcaption>Reduction in calculated upright bending after revising the diagonal brace placement in our fixed V3c chassis, relative to V2c.</figcaption></figure>
+      <figure class="vz"><div class="vz-num"><strong>0.085%</strong><span>about 8.5 in 10,000</span></div><div class="vz-art vz-square" data-viz="waffle"></div><figcaption>Modeled stability-boundary crossings under restricted intended-use assumptions for V3c. Each square is one modeled case.</figcaption></figure>
+      <figure class="vz"><div class="vz-num"><strong>3</strong><span>chassis architectures</span></div><div class="vz-art" data-viz="blocks"></div><figcaption>Fixed, telescoping, and detachable configurations evaluated through comparative computational engineering.</figcaption></figure>
+      <figure class="vz"><div class="vz-num"><strong>107</strong><span>passing tests</span></div><div class="vz-art" data-viz="balls"></div><figcaption>Passing automated software tests across our V1–V3 engineering framework. One ball per test.</figcaption></figure>
+      <figure class="vz"><div class="vz-num"><strong>38</strong><span>claims checked</span></div><div class="vz-art" data-viz="checks"></div><figcaption>Quantitative claims checked against our engineering results.</figcaption></figure>
     </div>
     <div class="intro">
       <p class="lead">Each improvement came from identifying a specific weakness in an earlier design. We revised structural load paths, investigated braking failures, reconsidered unnecessary mechanical complexity, and challenged our assumptions about where electronics would genuinely add value.</p>
@@ -86,5 +86,6 @@
   <div class="foot-text"><span>Kinfold · An entry to the Stanford Center on Longevity Design Challenge 2026–27, “Human-Centered Robotics for Longevity”</span><span class="foot-line">Designed around the moments that make us family.</span></div>
   <nav aria-label="Footer"><a href="index.html">Tour</a><a href="evidence.html">Evidence</a><a href="about.html">About</a></nav>
 </div></footer>
+<script src="assets/evidence-viz.js" defer></script>
 </body>
 </html>
