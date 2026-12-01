@@ -110,15 +110,20 @@ html:has(body.tour){scroll-snap-type:y proximity;scroll-padding-top:0}
 
 /* three-mode bar on the right edge of the hero: hover (or tap) a mode to show it on the 3D model */
 .hero{position:relative}
-.mode-rail{position:absolute;right:clamp(8px,1.4vw,28px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:2px;width:104px;padding:5px;border-radius:16px;background:color-mix(in oklch,var(--surface) 45%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:11px;background:transparent;border:0;color:var(--sub);min-height:0;transition:transform .25s ease,background .25s ease,color .25s ease;transform-origin:center}
-.mode-rail .mode img{width:100%;height:60px;object-fit:contain}
+.mode-rail{position:absolute;right:clamp(8px,1.4vw,28px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:4px;width:112px;padding:26px 4px}
+/* no box: a soft wash behind the three modes that fades away at the top and bottom */
+.mode-rail::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:60px;background:color-mix(in oklch,var(--surface) 70%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent)}
+.mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 9px;border-radius:999px;background:transparent;border:0;color:var(--sub);min-height:0;transition:transform .25s ease,background .25s ease,color .25s ease;transform-origin:center}
+.mode-rail .mode img{width:100%;height:64px;object-fit:contain;filter:saturate(.95)}
 .mode-rail .mode span{font:800 13px/1.2 Nunito,sans-serif}
-.mode-rail .mode[aria-pressed=true]{background:color-mix(in oklch,var(--surface) 80%,transparent);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.mode-rail .mode:hover,.mode-rail .mode:focus-visible{transform:scale(1.07);z-index:1}
+.mode-rail .mode[aria-pressed=true]{color:var(--ink);background:radial-gradient(closest-side,color-mix(in oklch,var(--sky) 55%,transparent),transparent)}
+.mode-rail .mode[aria-pressed=true] span{text-decoration:underline;text-decoration-color:var(--deep);text-decoration-thickness:2px;text-underline-offset:4px}
+.mode-rail .mode:hover,.mode-rail .mode:focus-visible{transform:scale(1.1);z-index:1}
 @media(max-width:900px){
   .hero{flex-direction:column;align-items:stretch;justify-content:center;gap:20px}
-  .mode-rail{position:static;transform:none;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}
+  .mode-rail{position:relative;right:auto;top:auto;transform:none;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px;padding:10px 4px}
+  .mode-rail::before{border-radius:40px;-webkit-mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent)}
   .mode-rail .mode img{height:64px}
 }
 @media(prefers-reduced-motion:reduce){.mode-rail .mode{transition:none}.mode-rail .mode:hover{transform:none}}
@@ -132,3 +137,5 @@ html:has(body.tour){scroll-snap-type:y proximity;scroll-padding-top:0}
 .hero .card{max-width:min(620px,42vw)}
 .hero .lead{font-size:clamp(18px,1.4vw,21px)}
 @media(max-width:900px){.hero .card{max-width:540px}.hero h1{font-size:clamp(38px,10vw,52px)}.hero .lead,.hero .status{max-width:none}}
+/* a soft aura in the page colour behind the hero subtext, so the walking footprints fade out under it */
+.hero .lead,.hero .status{background:color-mix(in oklch,var(--bg) 94%,transparent);box-shadow:0 0 22px 16px color-mix(in oklch,var(--bg) 94%,transparent);border-radius:28px}
