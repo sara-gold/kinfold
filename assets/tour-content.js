@@ -9,11 +9,10 @@ window.CHAPTERS = [
   chips:['84 cm proposed grip height','Mechanical four-wheel braking'],
   x:{title:'What sits beneath your hands.',
      body:'Under each cushioned grip, a proposed force-sensing sleeve and load cell would ==measure the force passing through the handlebar==. Separately, a thin-film force-sensing resistor where the fingers rest on each brake lever would measure ==how firmly the lever is squeezed==. Their wiring runs inside the frame, alongside the cable from the two-button pod. The mechanical release-to-brake lever itself works with or without a charged battery.',
-     more:'Two tactile buttons and a gentle indicator light replace a screen, and ==no smartphone app is required==. The grandparent should be ==looking at their grandchild==, not their device.',
+     more:'Two tactile buttons and a gentle indicator light replace a screen, and ==no smartphone app is required==.',
      caveat:'Internal parts are illustrative. The final layout will come from detailed design.'}},
  {label:'For the little one, in their earliest months.', title:'The world begins with a familiar face.',
-  body:['==The carrycot faces the grandparent==, keeping their expressions, gestures, and conversations within the child’s view. Even before a child can respond with words, a walk can become ==a moment of shared attention==.',
-        'We’ve positioned the proposed carrycot at a height of 56 to 72 cm to explore whether a more accessible arrangement could ==reduce unnecessary reaching and bending==.'],
+  body:['==The carrycot faces the grandparent==, keeping their expressions, gestures, and conversations within the child’s view. Even before a child can respond with words, a walk can become ==a moment of shared attention==.'],
   caveat:'The final height, attachment, and infant-carrying structure will require ergonomic and safety validation.',
   chips:['56–72 cm proposed carrycot height']},
  {label:'When their curiosity begins to grow.', title:'A different way to discover the same world.',
@@ -59,21 +58,23 @@ window.CHAPTERS = [
      caveat:'This is an illustrative future configuration that has not been validated. Internal parts are illustrative.'}},
 ];
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const hl = s => esc(s).replace(/==(.+?)==/g,'<mark>$1</mark>');   // ==phrase== marks a key phrase
+const NUM = /(\d+(?:[.,]\d+)?(?:\s?(?:–|to|→)\s?\d+(?:[.,]\d+)?)?\s?(?:cm|kg|Wh|hours?|%|× \d+ cm))/g;   // a number with its unit
+const num = h => h.replace(NUM,'<strong class="num">$1</strong>');
+const hl = s => num(esc(s).replace(/==(.+?)==/g,'<mark>$1</mark>'));   // ==phrase== marks a key phrase
 document.getElementById('stops').innerHTML = CHAPTERS.map((c,i)=>`
   <section class="stop" id="c${i}" data-k="${i+1}"><div class="wrap"><article class="card">
     <h2>${esc(c.title)}</h2>
     ${c.body.map(p=>`<p>${hl(p)}</p>`).join('')}
-    ${c.steps?`<ol class="changes">${c.steps.map(([t,d])=>`<li><b>${esc(t)}</b> ${esc(d)}</li>`).join('')}</ol>`:''}
+    ${c.steps?`<ol class="changes">${c.steps.map(([t,d])=>`<li><b>${esc(t)}</b> ${num(esc(d))}</li>`).join('')}</ol>`:''}
     ${c.caveat?`<p class="caveat">${esc(c.caveat)}</p>`:''}
     ${c.robotic?`<p class="robotic">${hl(c.robotic)}</p>`:''}
-    ${c.chips?`<div class="spec">${c.chips.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
+    ${c.chips?`<div class="spec">${c.chips.map(s=>`<span>${num(esc(s))}</span>`).join('')}</div>`:''}
   </article></div></section>${[].concat(c.x||[]).map((x,j)=>`
   <section class="stop xstop" id="c${i}x${j?j+1:''}"><div class="wrap"><article class="card">
     <h3>${esc(x.title)}</h3>
     <p>${hl(x.body)}</p>
     ${x.more?`<p>${hl(x.more)}</p>`:''}
     ${x.caveat?`<p class="caveat">${esc(x.caveat)}</p>`:''}
-    ${x.chips?`<div class="spec">${x.chips.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
+    ${x.chips?`<div class="spec">${x.chips.map(s=>`<span>${num(esc(s))}</span>`).join('')}</div>`:''}
   </article></div></section>`).join('')}`).join('');
 }
