@@ -192,8 +192,8 @@ for(const s of [-1,1]){
   const w = wheel(0.11,0.056); w.position.set(-WB,s*TRK,0.11); rear.add(X(3, w, [0,s*0.2,0]));
   rear.add(IN(3, X(3, disc(0.055,0.006,[-WB,s*(TRK-0.004),0.11],P.metal()), [0,s*0.07,0])));          // mechanical brake disc
   rear.add(IN(3, X(3, ringY(0.032,0.0045,[-WB,s*(TRK+0.006),0.11],P.chip()), [0,s*0.13,0])));        // magnetic encoder ring
-  rear.add(IN(3, rbox(0.012,0.005,0.01,0.001,[-WB,s*(TRK-0.012),0.147],P.pcb())));                    // hall-effect sensor on the axle bracket
-  { const act = IN(3, new THREE.Group()); rear.add(act);         // proposed brake actuator: cover, motor and gearbox, pad
+  rear.add(IN([3,6], rbox(0.012,0.005,0.01,0.001,[-WB,s*(TRK-0.012),0.147],P.pcb())));                    // hall-effect sensor on the axle bracket
+  { const act = IN([3,6], new THREE.Group()); rear.add(act);         // proposed brake actuator: cover, motor and gearbox, pad
     const ax = -WB+0.04, ay = s*(TRK-0.022), az = 0.17;
     act.add(X(3, rbox(0.05,0.026,0.034,0.008,[ax,ay,az],P.pebble()), [0,0,0.1]));
     act.add(X(3, rod([ax-0.012,ay,az],[ax+0.02,ay,az],0.008,P.metal()), [0,0,0.04]));
@@ -213,25 +213,25 @@ front.add(sleeve([V(0.3,-0.284,0.285),V(0.315,0,0.29),V(0.3,0.284,0.285)],0.12,0
 front.add(pebble(0.026,0.066,0.026,[0.334,0,0.3],P.shell()));
 front.add(pebble(0.003,0.028,0.004,[0.36,0,0.303],P.glow()));
 // battery and main controller: protected enclosure low under the carrycot, toward the front
-front.add(X(3, rbox(0.075,0.2,0.05,0.018,[0.255,0,0.238],P.shell()), [0.02,-0.5,0.24]));
-front.add(X(3, rbox(0.004,0.05,0.008,0.003,[0.293,0,0.246],P.glow()), [0.02,-0.5,0.24]));
-{ const bat = IN(3, new THREE.Group()); front.add(bat);         // removable rechargeable battery: tray, cells, management board
-  bat.add(X(3, rbox(0.064,0.165,0.012,0.004,[0.255,0,0.222],P.wood()), [0.02,-0.5,0]));
-  const cells = X(3, new THREE.Group(), [0.02,-0.5,0.08]); bat.add(cells);
+front.add(X(5, rbox(0.075,0.2,0.05,0.018,[0.255,0,0.238],P.shell()), [0.02,-0.5,0.24]));
+front.add(X(5, rbox(0.004,0.05,0.008,0.003,[0.293,0,0.246],P.glow()), [0.02,-0.5,0.24]));
+{ const bat = IN(5, new THREE.Group()); front.add(bat);         // removable rechargeable battery: tray, cells, management board
+  bat.add(X(5, rbox(0.064,0.165,0.012,0.004,[0.255,0,0.222],P.wood()), [0.02,-0.5,0]));
+  const cells = X(5, new THREE.Group(), [0.02,-0.5,0.08]); bat.add(cells);
   for(const y of [-0.06,-0.02,0.02,0.06]){ cells.add(rod([0.229,y,0.24],[0.281,y,0.24],0.0088,P.shell())); cells.add(ringX(0.0089,0.0016,[0.272,y,0.24],P.pebble())); }
   for(const x of [0.227,0.283]) cells.add(rbox(0.002,0.13,0.006,0.0008,[x,0,0.24],P.metal()));
-  const bms = X(3, new THREE.Group(), [0.02,-0.5,0.15]); bat.add(bms);
+  const bms = X(5, new THREE.Group(), [0.02,-0.5,0.15]); bat.add(bms);
   bms.add(rbox(0.05,0.12,0.003,0.001,[0.255,0,0.256],P.pcb()));
   for(const y of [-0.03,0.01]) bms.add(rbox(0.012,0.012,0.003,0.001,[0.255,y,0.259],P.chip()));
   bms.add(rbox(0.012,0.02,0.008,0.002,[0.255,0.05,0.261],P.shell())); }
-{ const ctl = IN(3, X(3, new THREE.Group(), [0.2,-0.82,-0.05])); front.add(ctl);                        // controller board
+{ const ctl = IN(5, X(5, new THREE.Group(), [0.2,-0.82,-0.05])); front.add(ctl);                        // controller board
   ctl.add(rbox(0.064,0.14,0.003,0.001,[0.255,0,0.238],P.pcb()));
   ctl.add(rbox(0.018,0.018,0.004,0.001,[0.255,-0.02,0.241],P.chip()));                                    // microcontroller
   ctl.add(rbox(0.008,0.008,0.003,0.001,[0.24,0.03,0.241],P.chip()));                                      // inertial sensor
   for(const y of [0.045,0.06]) ctl.add(rbox(0.012,0.01,0.004,0.001,[0.27,y,0.241],P.chip()));            // brake motor drivers
   for(const x of [0.232,0.278]) ctl.add(rod([x,-0.052,0.239],[x,-0.052,0.254],0.005,P.metal()));         // capacitors
   for(const y of [-0.066,0.066]) ctl.add(rbox(0.03,0.008,0.008,0.002,[0.255,y,0.243],P.shell())); }       // harness connectors
-front.add(IN(3, rbox(0.016,0.05,0.01,0.003,[0.24,0,0.252],P.shell())));                                   // harness plug where the controller sits
+front.add(IN(5, rbox(0.016,0.05,0.01,0.003,[0.24,0,0.252],P.shell())));                                   // harness plug where the controller sits
 rear.add(rod([-0.44,-YS,GRIP_Z-0.004],[-0.44,YS,GRIP_Z-0.004],0.013,P.frame()));
 rear.add(X(0, pebble(0.032,0.062,0.02,[-0.44,0,GRIP_Z+0.006],P.shell()), [0,0,0.06]));
 for(const s of [-1,1]) rear.add(X(0, pebble(0.011,0.013,0.005,[-0.442,s*0.024,GRIP_Z+0.023],P.pebble()), [0,0,0.13]));
@@ -408,9 +408,12 @@ contact.position.z = 0.007; scene.add(contact);
 // ---------- wiring harness: signal (slate) and power (copper) cables routed inside the frame tubes ----------
 const DATA = '#3f5866', POWER = '#b0703f';
 const wire = (pts,c,r=0.003)=>{ const m = path(pts,r,M({color:c,roughness:.45,clearcoat:.4}),90); m.castShadow = false; return m; };
-const harnessG = IN([0,3,4], new THREE.Group()); rear.add(harnessG);   // around the grips (shown with the grips and with the chassis)
-const harnessR = IN([0,3,4], new THREE.Group()); rear.add(harnessR);        // down the frame to the rear wheels
-const harnessF = IN([0,3,4], new THREE.Group()); front.add(harnessF);       // forward to the controller
+// the run from the near rear wheel's sensor and brake motor to the controller: it ties the wheel view to the battery view
+const hubRun = IN([5,6], new THREE.Group()); rear.add(hubRun);
+for(const [c,o] of [[DATA,0],[POWER,0.008]]) hubRun.add(wire([[-0.455,-0.31+o,0.152],[-0.43,-0.3+o,0.17],[-0.33,-0.27+o,0.2],[-0.29,-0.12+o,0.21],[0,-0.07+o,0.2],[0.2,-0.03+o,0.24],[0.236,-0.01+o,0.252]], c, 0.0028));
+const harnessG = IN(0, new THREE.Group()); rear.add(harnessG);   // around the grips (grips view only)
+const harnessR = IN([], new THREE.Group()); rear.add(harnessR);        // down the frame to the rear wheels
+const harnessF = IN([], new THREE.Group()); front.add(harnessF);       // forward to the controller
 for(const s of [-1,1]){
   const o = (pts,dy,dz)=>pts.map(([x,y,z])=>[x,y+s*dy,z+dz]);
   // grip sensor down the handle tube to the hub joint
@@ -455,79 +458,137 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.034,0.041,48), ringMat), do
 const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.034,0.038,48), ringMat.clone());
 ring.renderOrder = ring2.renderOrder = dot.renderOrder = 10; beacon.add(ring, ring2, dot);
 
+// ---------- isolated view: once a robotic chapter explodes, only its assembly renders ----------
+// the wheel and battery views share one scene (layer 2), so the camera can travel between them
+// view 6 is the underside: the whole stroller (layer 0) with the frame see-through, between the wheel and battery views
+const ISO_LAYER = {0:1, 3:2, 4:3, 5:2, 6:0}, ISO_MESHES = {0:[], 3:[], 4:[], 5:[], 6:[]};
+// the handlebar itself, so the grip assembly has something to sit on once the rest of the frame is hidden
+const handleBar = IN(0, new THREE.Group()); rear.add(handleBar);
+for(const s of [-1,1]) handleBar.add(path([[-0.405,s*YS,0.775],[-0.432,s*YS,0.828],[-0.47,s*YS,GRIP_Z],[-0.535,s*YS,GRIP_Z]],TR,P.frame(),40));
+handleBar.add(rod([-0.44,-YS,GRIP_Z-0.004],[-0.44,YS,GRIP_Z-0.004],0.013,P.frame()));
+// dashed centrelines along each explode direction
+const dashMat = new THREE.LineDashedMaterial({color:0x8d8279, dashSize:0.012, gapSize:0.009});
+const dash = (c,parent,a,b)=>{ const g = new THREE.BufferGeometry().setFromPoints([V(...a),V(...b)]); const l = new THREE.Line(g,dashMat); l.computeLineDistances(); l.layers.set(ISO_LAYER[c]); parent.add(l); };
+for(const s of [-1,1]){
+  dash(0, rear,[-0.4,s*YS,GRIP_Z],[-0.83,s*YS,GRIP_Z]);                          // grip axis: cover, sleeve and end cap slide along it
+  dash(0, rear,[-0.49,s*YS,GRIP_Z-0.035],[-0.49,s*YS,GRIP_Z-0.2]);              // lever and its FSR strip drop along this
+  if(s<0) dash(3, rear,[-WB,s*(TRK-0.05),0.11],[-WB,s*(TRK+0.26),0.11]);                // wheel axle: disc, encoder ring, wheel
+}
+dash(0, rear,[-0.442,0,GRIP_Z],[-0.442,0,GRIP_Z+0.17]);                           // button pod stack
+dash(5, front,[0.255,0,0.238],[0.275,-0.5,0.238]); dash(5, front,[0.275,-0.5,0.2],[0.275,-0.5,0.53]);   // battery stack
+dash(5, front,[0.255,0,0.238],[0.455,-0.82,0.188]);                               // controller
+dash(4, front,[0.24,0,0.495],[0.29,0,0.79]);                                       // child grip lifts off its arms
+scene.updateMatrixWorld(); const BOX = new THREE.Box3(), CEN = new THREE.Vector3();
+for(const c of [0,3,4,5]){
+  const layer = ISO_LAYER[c], seen = new Set();
+  // the wheel view shows the near wheel only, like a single-wheel drawing
+  const far = n => c===3 && BOX.setFromObject(n).getCenter(CEN).y > 0;
+  const tag = o => o.traverse(n=>{ if(n.isMesh && far(n)) return; n.layers.enable(layer); if(n.isMesh && !seen.has(n)){ seen.add(n); ISO_MESHES[c].push(n); } });
+  XP.filter(e=>e.c===c).forEach(e=>tag(e.o)); INNER.filter(e=>e.cs.includes(c)).forEach(e=>tag(e.o));
+  if(c===4) tag(sleeves);
+}
+scene.traverse(n=>{ if(n.isLight) for(const l of [1,2,3]) n.layers.enable(l); });
+let isoOn = -1;
+function setCad(c){
+  if(c === isoOn) return;
+  isoOn = c; const layer = c >= 0 ? ISO_LAYER[c] : 0;
+  camera.layers.set(layer); key.shadow.camera.layers.set(layer); xl.classList.toggle('iso', c >= 0);
+  if(c >= 0) xtitle.innerHTML = XTITLE[c];
+}
+
 // ---------- exploded-view labels: a dot on the part, a short leader line, the name ----------
 // L(chapter, parent group, point at rest in the parent's frame, the part's explode offset, name, detail)
 const LBL = [];
 const L = (c,parent,at,d,text,sub='')=>LBL.push({c,parent,at:V(...at),d:V(...d),text,sub});
-L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[-0.15,0,0],'Cushioned grip');
-L(0, rear,[-0.499,-YS,GRIP_Z-0.019],[-0.075,0,0],'Force-sensing sleeve','Proposed');
-L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[0,0,0],'Load cell','Force through the handlebar');
-L(0, rear,[-0.49,-YS,GRIP_Z-0.0545],[0,0,-0.125],'Force-sensing resistor strip','Thin film along the lever, reads squeeze');
+L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[-0.15,0,0],'Cushioned grip','Where the hands rest');
+L(0, rear,[-0.499,-YS,GRIP_Z-0.019],[-0.075,0,0],'Force-sensing sleeve','Proposed, senses hand pressure on the grip');
+L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[0,0,0],'Load cell','Measures force through the handlebar');
+L(0, rear,[-0.49,-YS,GRIP_Z-0.0545],[0,0,-0.125],'Brake lever force sensor (FSR)','Measures how firmly the lever is squeezed');
 L(0, rear,[-0.405,-YS,0.773],[0,0,0],'Sensor wiring','Routed inside the frame');
 L(0, rear,[-0.49,-YS,GRIP_Z-0.046],[0,0,-0.08],'Release-to-brake lever','Mechanical, works without power');
-L(0, rear,[-0.442,0.024,GRIP_Z+0.028],[0,0,0.13],'Two tactile buttons');
-L(0, rear,[-0.442,0,GRIP_Z+0.011],[0,0,0.03],'Button and light board','Switches and an indicator LED');
-L(3, rear,[-WB,-(TRK+0.006),0.142],[0,-0.13,0],'Magnetic encoder ring');
-L(3, rear,[-WB,-(TRK-0.012),0.147],[0,0,0],'Hall-effect sensor','Reads wheel speed');
-L(3, rear,[-WB,-(TRK-0.004),0.055],[0,-0.07,0],'Mechanical brake','On all four wheels');
-L(3, rear,[-WB+0.04,-(TRK-0.022),0.17],[0,0,0.04],'Brake motor and gearbox','Proposed actuator');
-L(3, rear,[-0.25,-0.282,0.26],[0,0,0],'Wiring harness','Power and signal, inside the frame');
-L(3, front,[0.255,0,0.263],[0.02,-0.5,0.24],'Protective enclosure');
-L(3, front,[0.255,0.05,0.265],[0.02,-0.5,0.15],'Battery management board');
-L(3, front,[0.255,0.06,0.249],[0.02,-0.5,0.08],'Battery cells','Removable pack, 4–6 h target');
-L(3, front,[0.255,-0.02,0.243],[0.2,-0.82,-0.05],'Microcontroller');
-L(3, front,[0.24,0.03,0.243],[0.2,-0.82,-0.05],'Inertial sensor (IMU)');
-L(3, front,[0.27,0.06,0.243],[0.2,-0.82,-0.05],'Brake motor drivers');
+L(0, rear,[-0.442,0.024,GRIP_Z+0.028],[0,0,0.13],'Two tactile buttons','Simple controls, no screen');
+L(0, rear,[-0.442,0,GRIP_Z+0.011],[0,0,0.03],'Button and light board','Switches and an indicator light');
+L(3, rear,[-WB,-(TRK+0.006),0.142],[0,-0.13,0],'Magnetic encoder ring','Turns with the wheel');
+L(3, rear,[-WB,-(TRK-0.012),0.147],[0,0,0],'Hall-effect sensor','Measures wheel rotation');
+L(3, rear,[-WB,-(TRK-0.004),0.055],[0,-0.07,0],'Mechanical brake (independent)','Works without power, on all four wheels');
+L(3, rear,[-WB+0.04,-(TRK-0.022),0.187],[0,0,0.1],'Actuator cover','Protects the motor and gearbox');
+L(3, rear,[-WB+0.04,-(TRK-0.022),0.17],[0,0,0.04],'Brake motor and gearbox','Proposed, provides controlled braking');
+L(6, rear,[-WB+0.04,-(TRK-0.022),0.17],[0,0,0],'Wheel sensor and brake motor','At each rear wheel');
+L(6, rear,[-0.29,-0.12,0.21],[0,0,0],'Wiring harness','Runs along the chassis');
+L(6, front,[0.255,-0.1,0.238],[0,0,0],'Battery and controller','Low in the front chassis');
+L(5, front,[0.24,-0.02,0.258],[0,0,0],'Harness connector','Wires from the wheels and grips');
+L(5, front,[0.255,0,0.263],[0.02,-0.5,0.24],'Protective enclosure','Houses the battery and controller');
+L(5, front,[0.255,0.05,0.265],[0.02,-0.5,0.15],'Battery management board','Monitors the cells');
+L(5, front,[0.255,0.06,0.249],[0.02,-0.5,0.08],'Removable battery pack','Rechargeable, 4–6 h target');
+L(5, front,[0.255,0.07,0.228],[0.02,-0.5,0],'Battery tray','Holds the pack in the chassis');
+L(5, front,[0.255,-0.02,0.243],[0.2,-0.82,-0.05],'Microcontroller','Processes sensor data and control logic');
+L(5, front,[0.24,0.03,0.243],[0.2,-0.82,-0.05],'Inertial sensor (IMU)','Measures incline and acceleration');
+L(5, front,[0.27,0.06,0.243],[0.2,-0.82,-0.05],'Brake motor drivers','Power the brake motors');
 L(4, tGrip,[TG_ARM[0],-0.06,TG_ARM[1]+0.021],[0,0,0.09],'Child-height grip','Proposed 49 cm');
-L(4, tGrip,[TG_ARM[0],-0.03,TG_ARM[1]+0.02],[0,0,0],'Load cell','Proposed grip sensing for the child');
+L(4, tGrip,[TG_ARM[0],-0.03,TG_ARM[1]+0.02],[0,0,0],'Load cell','Proposed, senses the child’s grip');
 L(4, front,[0.29,0.2,0.27],[0,0,0],'Sensor wiring','To the controller');
 L(4, rear,[0,-YS,HUB],[0,0,0],'Extending frame','Wheelbase 93 → 113 cm');
 const xl = document.createElement('div'); xl.id = 'xl'; xl.setAttribute('aria-hidden','true');
 const svgNS = 'http://www.w3.org/2000/svg', xsvg = document.createElementNS(svgNS,'svg'); xl.append(xsvg);
+const XTITLE = {0:'Handle &amp; brake lever <span>(exploded view)</span>', 3:'Wheel brake assembly <span>(exploded view)</span>', 5:'Battery &amp; controller <span>(exploded view)</span>', 6:'Underneath <span>(wiring route)</span>', 4:'Child grip <span>(exploded view)</span>'};
+const xtitle = document.createElement('div'); xtitle.className = 'xtitle'; xl.append(xtitle);
 canvas.after(xl);
 for(const l of LBL){
-  l.line = document.createElementNS(svgNS,'line'); l.dot = document.createElementNS(svgNS,'circle'); l.dot.setAttribute('r','3.5'); xsvg.append(l.line, l.dot);
+  l.line = document.createElementNS(svgNS,'line'); l.dot = document.createElementNS(svgNS,'circle'); l.dot2 = document.createElementNS(svgNS,'circle');
+  l.dot.setAttribute('r','3.5'); l.dot2.setAttribute('r','3'); l.dot2.classList.add('end'); xsvg.append(l.line, l.dot, l.dot2);
   l.el = document.createElement('div'); l.el.className = 'xlbl'; l.el.innerHTML = `<b>${l.text}</b>${l.sub?`<small>${l.sub}</small>`:''}`; xl.append(l.el);
 }
-const EX = [0,0,0,0,0];
+const EX = [0,0,0,0,0,0,0];
+// extra points the label column must stay clear of (parts with no label of their own)
+const XCLEAR = {6:[[front,[WB,-TRK,0.215]],[front,[WB,TRK,0.215]],[front,[WB+0.1,-TRK,0.2]]]};
 function explode(){
   for(const e of XP) e.o.position.copy(e.base);
   for(const e of XP) if(EX[e.c] > 0) e.o.position.addScaledVector(e.d, ease(EX[e.c]));
   for(const e of INNER) e.o.visible = e.cs.some(c=>EX[c] > 0.002);
   // the frame turns see-through in the technical views so the wiring inside it shows
-  const xa = ease(Math.max(EX[0],EX[3],EX[4])), op = 1-0.74*xa, see = xa > 0.002;
+  const xa = ease(Math.max(EX[0],EX[3],EX[4],EX[5],EX[6])), op = 1-0.5*xa, see = xa > 0.002;
   for(const m of XR){ if(m.transparent !== see){ m.transparent = see; m.needsUpdate = true; } m.opacity = op; m.depthWrite = !see; }
+  let top = 0, iso = -1; for(const c of [0,3,4,5,6]) if(EX[c] > top){ top = EX[c]; iso = c; }
+  setCad(top > 0.3 ? iso : -1);
 }
 const P3 = new THREE.Vector3(), C3 = new THREE.Vector3();
+// callout layout: every label sits in one column to the right of the assembly, in the same top-to-bottom order as its part
 function placeLabels(){
   scene.updateMatrixWorld();
-  const w = innerWidth, h = innerHeight, reach = w<600 ? 34 : 58, shown = [];
-  C3.copy(lookAt).project(camera); const cx = (C3.x+1)/2*w, cy = (1-C3.y)/2*h;
+  const w = innerWidth, h = innerHeight, narrow = w < 900, shown = [];
+  let top = 0;
   for(const l of LBL){
     const op = Math.min(1, Math.max(0, (EX[l.c]-0.45)/0.3));
-    if(op <= 0){ if(l.on){ l.el.style.opacity = 0; l.line.style.opacity = l.dot.style.opacity = 0; l.on = false; } continue; }
-    l.on = true; l.op = op;
+    if(op <= 0){ if(l.on){ l.el.style.opacity = 0; l.line.style.opacity = l.dot.style.opacity = l.dot2.style.opacity = 0; l.on = false; } continue; }
+    l.on = true; l.op = op; top = Math.max(top, op);
     P3.copy(l.at).addScaledVector(l.d, ease(EX[l.c])); l.parent.localToWorld(P3); P3.project(camera);
-    l.x = (P3.x+1)/2*w; l.y = (1-P3.y)/2*h;
-    let dx = l.x-cx, dy = (l.y-cy)*0.55; const n = Math.hypot(dx,dy) || 1; dx/=n; dy/=n;
-    l.right = dx >= 0; l.lx = l.x+dx*reach; l.ly = l.y+dy*reach; l.bh = l.el.offsetHeight; l.bw = l.el.offsetWidth;
+    l.x = (P3.x+1)/2*w; l.y = (1-P3.y)/2*h; l.bh = l.el.offsetHeight; l.bw = l.el.offsetWidth;
     shown.push(l);
   }
-  // keep labels on the same side from overlapping: walk down the list and push each one clear of the last
-  for(const side of [true,false]){
-    const col = shown.filter(l=>l.right===side).sort((a,b)=>a.ly-b.ly);
-    for(let k=1;k<col.length;k++){ const a = col[k-1], b = col[k], min = a.ly + (a.bh+b.bh)/2 + 4;
-      const overlapX = side ? Math.abs(a.lx-b.lx) < Math.max(a.bw,b.bw) : Math.abs(a.lx-b.lx) < Math.max(a.bw,b.bw);
-      if(overlapX && b.ly < min) b.ly = min; }
+  xtitle.style.opacity = top;
+  if(!shown.length) return;
+  let clearX = -Infinity; const ic = shown[0].c;
+  for(const [par,pt] of XCLEAR[ic]||[]){ P3.set(...pt); par.localToWorld(P3); P3.project(camera); clearX = Math.max(clearX,(P3.x+1)/2*w); }
+  const maxX = Math.max(clearX, ...shown.map(l=>l.x)), minX = Math.min(...shown.map(l=>l.x)), minY = Math.min(...shown.map(l=>l.y));
+  const bw = Math.max(...shown.map(l=>l.bw)), gap = narrow ? 18 : 72;
+  const colX = Math.max(minX, Math.min(w - bw - 16, maxX + gap));
+  const yTop = narrow ? 70 : 132, yBot = h - 16;
+  // spread down the column so labels never overlap, then pull the stack back up if it runs off the bottom
+  const col = shown.sort((a,b)=>a.y-b.y);
+  for(const l of col) l.ly = Math.max(yTop + l.bh/2, l.y);
+  for(let k=1;k<col.length;k++){ const a = col[k-1], b = col[k], min = a.ly + (a.bh+b.bh)/2 + (narrow ? 4 : 10); if(b.ly < min) b.ly = min; }
+  const last = col[col.length-1], over = last.ly + last.bh/2 - yBot;
+  if(over > 0){ for(const l of col) l.ly -= over; for(let k=col.length-2;k>=0;k--){ const a = col[k], b = col[k+1], max = b.ly - (a.bh+b.bh)/2 - (narrow ? 4 : 10); if(a.ly > max) a.ly = max; } }
+  for(const l of col){
+    const ex = colX - 8;
+    l.line.setAttribute('x1',l.x); l.line.setAttribute('y1',l.y); l.line.setAttribute('x2',ex); l.line.setAttribute('y2',l.ly);
+    l.dot.setAttribute('cx',l.x); l.dot.setAttribute('cy',l.y); l.dot2.setAttribute('cx',ex); l.dot2.setAttribute('cy',l.ly);
+    l.el.style.transform = `translate(${colX}px,${l.ly}px) translateY(-50%)`;
+    l.el.style.opacity = l.op; l.line.style.opacity = l.dot.style.opacity = l.dot2.style.opacity = l.op;
   }
-  for(const l of shown){
-    l.line.setAttribute('x1',l.x); l.line.setAttribute('y1',l.y); l.line.setAttribute('x2',l.lx); l.line.setAttribute('y2',l.ly);
-    l.dot.setAttribute('cx',l.x); l.dot.setAttribute('cy',l.y);
-    const left = Math.min(w-l.bw-6, Math.max(6, l.right ? l.lx+6 : l.lx-6-l.bw));   // keep the label on screen
-    l.el.style.transform = `translate(${left}px,${l.ly}px) translateY(-50%)`;
-    l.el.style.textAlign = l.right ? 'left' : 'right';
-    l.el.style.opacity = l.op; l.line.style.opacity = l.dot.style.opacity = l.op;
-  }
+  const tx = Math.max(16, Math.min(w - xtitle.offsetWidth - 16, Math.min(minX, colX) - 10));
+  const ty = Math.max(narrow ? 66 : 84, Math.min(minY, col[0].ly - col[0].bh/2) - 64);
+  xtitle.style.transform = `translate(${tx}px,${ty}px)`;
 }
 
 // ---------- camera keys: hero, then one per chapter (p: camera, t: look-at, m: mode 0→1, b: beacon) ----------
@@ -535,11 +596,13 @@ function placeLabels(){
 const K = [
   {p:[2.05,-2.4,1.3], t:[0,0,0.42], m:0},
   {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},   // steady for them: grips
-  {p:[-0.78,-1.62,1.3], t:[-0.52,-0.1,0.88], m:0, x:0},                     //   exploded: grip covers, sensors, button pod
+  {p:[-0.92,-1.22,1.22], t:[-0.56,-0.06,0.86], m:0, x:0},                     //   exploded: grip covers, sensors, button pod
   {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
   {p:[-1.25,-1.05,1.15], t:[0.02,0,0.7], m:0, st:1, b:[0.0,-0.1,0.66]},   // sitting up: the seat replaces the carrycot
   {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0, st:1},                       // safe anywhere: side view of the stance
-  {p:[1.8,-2.2,1.1], t:[-0.08,-0.36,0.3], m:0, st:1, x:3},              //   exploded: battery, controller, brakes, encoders
+  {p:[0.2,-0.3,0.4], t:[-0.45,-0.45,0.15], m:0, st:1, x:3},             //   exploded: close on the rear wheel hub: brake, encoder, actuator
+  {p:[0.42,-3.0,-0.7], t:[0,-0.05,0.26], m:0, st:1, x:6},               //   underneath: the wire from the wheel to the battery
+  {p:[1.55,-1.45,0.9], t:[0.3,-0.56,0.27], m:0, st:1, x:5},              //   exploded: battery, controller
   {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1, st:1},                            // it grows up: walk-inside mode
   {p:[1.75,-1.85,1.45], t:[0.12,0,0.5], m:1, st:1, x:4},                   //   exploded: child grip and its sensing
   {p:[2.45,-3.19,1.42], t:[-0.3,-0.29,0.42], m:0},                                   // evidence: back to stroller, beside the 0% vs 76% stat
@@ -587,7 +650,7 @@ function frame(now){
   const g = smooth(Math.min(1,Math.max(0,(cur-i)*1.6-0.4)));
   let moved = false;
   for(let c=0;c<EX.length;c++){ const v = (a.x===c?1-g:0) + (b.x===c?g:0); if(Math.abs(v-EX[c])>1e-4){ EX[c] = v; moved = true; } }
-  if(moved) explode();
+  if(moved){ explode(); frameView(); }
   const n = Math.round(cur), kb = K[Math.min(K.length-1,n)].b, d = Math.abs(cur-n);
   const op = kb ? Math.max(0, 1-d*3.2) : 0;
   if(kb) beacon.position.set(...kb);
@@ -602,11 +665,21 @@ function frame(now){
   placeLabels();
   requestAnimationFrame(frame);
 }
+// the model normally sits right of the text cards; in an exploded view it moves toward the middle and
+// shrinks a little, so the column of part labels fits to its right
+function frameView(){
+  const w = innerWidth, h = innerHeight, xa = ease(Math.max(EX[0],EX[3],EX[4],EX[5],EX[6]));
+  // centre the exploded parts in the space right of the text card, leaving room for the label column
+  const card = document.querySelector('.xstop .card'), cr = card ? card.getBoundingClientRect().right : w*0.36;
+  const iso = w/2 - (cr + (w-cr)*0.36);
+  if(w>900) camera.setViewOffset(w,h,-w*0.17*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
+  camera.zoom = 1 - (w>900 ? 0.12 : 0.08)*xa;
+  camera.updateProjectionMatrix();
+}
 function resize(){
   const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false);
   camera.aspect = w/h; camera.fov = w<600 ? 52 : w<900 ? 44 : 34;
-  if(w>900) camera.setViewOffset(w,h,-w*0.17,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
-  camera.updateProjectionMatrix();
+  frameView();
   K[K.length-1] = w>900 ? LAST.wide : LAST.narrow;
 }
 function applyTheme(){
