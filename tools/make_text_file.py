@@ -11,11 +11,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 blocks = textmap.all_blocks(ROOT)
 
 PAGE_NAMES = {'index.html': 'Home page', 'assets/tour-content.js': 'Home page: tour chapters',
-              'design.html': 'How it works', 'evidence.html': 'Evidence', 'about.html': 'About',
-              'viewer.html': '3D viewer page', 'assets/viewer.js': '3D viewer: side panel, labels and colorways',
+              'evidence.html': 'Evidence', 'about.html': 'About',
               '404.html': 'Page not found'}
-ORDER = ['index.html', 'assets/tour-content.js', 'design.html', 'evidence.html', 'about.html',
-         'viewer.html', 'assets/viewer.js', '404.html']
+ORDER = ['index.html', 'assets/tour-content.js', 'evidence.html', 'about.html',
+         '404.html']
 KIND = {'title': 'Browser tab title', 'meta': 'Search and link-preview text', 'h1': 'Main heading', 'h2': 'Heading',
         'h3': 'Small heading', 'p': 'Paragraph', 'li': 'List item', 'a': 'Link', 'button': 'Button', 'summary': 'Question',
         'th': 'Table heading', 'td': 'Table cell', 'b': 'Bold text', 'span': 'Label', 'small': 'Small label',

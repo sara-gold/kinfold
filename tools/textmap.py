@@ -7,7 +7,7 @@ kind is "html" (inner HTML of an element, may contain inline tags like <a> or <b
 import re, html
 from html.parser import HTMLParser
 
-PAGES = ['index.html', 'design.html', 'evidence.html', 'about.html', 'viewer.html', '404.html']
+PAGES = ['index.html', 'evidence.html', 'about.html', '404.html']
 VOID = {'meta','link','br','img','input','hr','source','area','base','col','embed','param','track','wbr'}
 SKIP = {'script','style','svg','canvas'}
 
@@ -57,7 +57,6 @@ def html_blocks(path):
 
 JS_REGIONS = {
     'assets/tour-content.js': [('window.CHAPTERS = [', '];')],
-    'assets/viewer.js': [('const MODES = {', '\n};'), ('const L = [', '].map'), ('const COLORWAYS = [', '];')],
 }
 LIT = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
 def js_blocks(path):

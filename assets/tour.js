@@ -602,7 +602,9 @@ const K = [
   {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0, st:1},                       // safe anywhere: side view of the stance
   {p:[0.2,-0.3,0.4], t:[-0.45,-0.45,0.15], m:0, st:1, x:3},             //   exploded: close on the rear wheel hub: brake, encoder, actuator
   {p:[0.42,-3.0,-0.7], t:[0,-0.05,0.26], m:0, st:1, x:6},               //   underneath: the wire from the wheel to the battery
-  {p:[1.55,-1.45,0.9], t:[0.3,-0.56,0.27], m:0, st:1, x:5},              //   exploded: battery, controller
+  {p:[1.55,-1.45,0.9], t:[0.3,-0.56,0.27], m:0, st:1, x:5},
+  {p:[0.9,-2.6,0.7], t:[-0.02,0,0.36], m:0, st:1},                         //   if the battery runs out: the whole stroller, brakes on every wheel
+  {p:[0.35,-3.0,1.05], t:[0,0,0.45], m:0.5, st:1},                        // the transformation, paused halfway              //   exploded: battery, controller
   {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1, st:1},                            // it grows up: walk-inside mode
   {p:[1.75,-1.85,1.45], t:[0.12,0,0.5], m:1, st:1, x:4},                   //   exploded: child grip and its sensing
   {p:[2.45,-3.19,1.42], t:[-0.3,-0.29,0.42], m:0},                                   // evidence: back to stroller, beside the 0% vs 76% stat
@@ -671,10 +673,10 @@ function frameView(){
   const w = innerWidth, h = innerHeight, xa = ease(Math.max(EX[0],EX[3],EX[4],EX[5],EX[6]));
   // centre the exploded parts in the space right of the text card, leaving room for the label column
   const card = document.querySelector('.xstop .card'), cr = card ? card.getBoundingClientRect().right : w*0.36;
-  const iso = w/2 - (cr + (w-cr)*0.36);
+  const iso = w/2 - (cr + (w-cr)*0.42);
   const side = w < 1320 ? 0.22 : 0.17;   // with no cards behind the text, keep the model clear of it at in-between widths
   if(w>900) camera.setViewOffset(w,h,-w*side*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
-  camera.zoom = 1 - (w>900 ? 0.12 : 0.08)*xa;
+  camera.zoom = 1 - (w>900 ? 0.2 : 0.08)*xa;
   camera.updateProjectionMatrix();
 }
 function resize(){
