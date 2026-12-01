@@ -8,7 +8,7 @@
   const gl = document.getElementById('gl');
   (gl && gl.parentNode ? gl.parentNode.insertBefore(cv, gl.nextSibling) : document.body.prepend(cv));
   const g = cv.getContext('2d');
-  const INK = '62,52,45', PEAK = 0.24, SPEED = 62, TRAIL = 520;   // px of path per second; how long a trail stays
+  const INK = '79,106,122', PEAK = 0.38, SPEED = 85, TRAIL = 820;   // px of path per second; how long a trail stays
   let W=0, H=0, dpr=1, pts=[], len=[], total=0, steps=[], head=-1, last=0;
 
   // smooth curve through control points (Catmull-Rom), sampled densely, with arc length
@@ -39,7 +39,7 @@
       const [x,y,a]=at(s), side=n%2?1:-1, o=offset+side*spread;
       steps.push({s,x:x+Math.cos(a+Math.PI/2)*o,y:y+Math.sin(a+Math.PI/2)*o,a,kind,left:side<0});
     }};
-    lay(46,-20,7,'shoe'); lay(23,15,4,'baby');
+    lay(72,-36,12,'shoe'); lay(38,28,7,'baby');
     steps.sort((p,q)=>p.s-q.s);
   }
   function at(s){
@@ -53,11 +53,12 @@
     return s;
   }
   function shoe(left){
+    g.scale(1.45,1.45);
     g.beginPath(); g.ellipse(0,-6,5.6,9.5,left?-.06:.06,0,Math.PI*2); g.fill();
     g.beginPath(); g.ellipse(left?.4:-.4,10.5,4.3,5,0,0,Math.PI*2); g.fill();
   }
   function baby(left){
-    const m=left?-1:1; g.scale(1.3,1.3);
+    const m=left?-1:1; g.scale(1.75,1.75);
     g.beginPath(); g.ellipse(0,1.5,3.3,5.6,0,0,Math.PI*2); g.fill();
     [[-2.9,-6.2,1.45],[-1,-7.1,1.05],[.7,-7,.95],[2.2,-6.4,.85],[3.4,-5.3,.75]].forEach(([x,y,r])=>{g.beginPath();g.arc(x*m,y,r,0,Math.PI*2);g.fill()});
   }
@@ -73,7 +74,7 @@
       if (p.s>head) break;
       const age=head-p.s; if (age>TRAIL) continue;
       const y=p.y-scrollY; if (y<-30||y>H+30) continue;
-      const appear=Math.min(1,age/14), alpha=PEAK*appear*(1-age/TRAIL)**1.4;
+      const appear=Math.min(1,age/20), alpha=PEAK*appear*(1-age/TRAIL)**1.4;
       g.fillStyle=`rgba(${INK},${alpha.toFixed(3)})`;
       g.setTransform(dpr,0,0,dpr,p.x*dpr,y*dpr); g.rotate(p.a+Math.PI/2);
       p.kind==='shoe'?shoe(p.left):baby(p.left);
