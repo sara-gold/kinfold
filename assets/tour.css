@@ -127,3 +127,9 @@ html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
 
 /* walking footprints (assets/footsteps.js): above the 3D model, under the text */
 .footsteps{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* script headings on the tour (see site.css) */
+.hero h1{font-size:clamp(48px,6.4vw,76px)}
+.card h2{font-size:clamp(32px,3.6vw,42px)}
+.chapter{font-family:"Dancing Script",cursive;font-weight:600;font-size:clamp(21px,2vw,25px);line-height:1.2;color:var(--deep)}
+.xstop .card h3{font-family:"Dancing Script",cursive;font-weight:650;font-variation-settings:normal;font-size:clamp(28px,3vw,34px);letter-spacing:0;color:var(--cta)}
