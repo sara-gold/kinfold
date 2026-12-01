@@ -635,7 +635,7 @@ const sph = k => { const d=[k.p[0]-k.t[0],k.p[1]-k.t[1],k.p[2]-k.t[2]], r=Math.h
 K.forEach(k=>k.s=sph(k));
 // the last stop sits beside the evidence text on wide screens and centered on phones
 const LAST = {wide:K[K.length-1], narrow:{p:[2.5,-2.9,1.3], t:[0,0,0.42], m:0}}; LAST.narrow.s = sph(LAST.narrow);
-let cur = targetProgress(), lastMode = -1, lastSeat = -1, lookAt = V(0,0,0.42), last = performance.now();
+let cur = targetProgress(), lastHz = -1, lastMode = -1, lastSeat = -1, lookAt = V(0,0,0.42), last = performance.now();
 function frame(now){
   const dt = Math.min(0.1,(now-last)/1000); last = now;
   const tgt = targetProgress();
@@ -662,6 +662,7 @@ function frame(now){
   let moved = false;
   for(let c=0;c<EX.length;c++){ const v = (a.x===c?1-g:0) + (b.x===c?g:0); if(Math.abs(v-EX[c])>1e-4){ EX[c] = v; moved = true; } }
   if(moved){ explode(); frameView(); }
+  { const hz = Math.max(0, 1-Math.min(1, cur*1.5)); if(Math.abs(hz-lastHz)>1e-3){ lastHz = hz; frameView(); } }
   const n = Math.round(cur), kb = K[Math.min(K.length-1,n)].b, d = Math.abs(cur-n);
   const op = kb ? Math.max(0, 1-d*3.2) : 0;
   if(kb) beacon.position.set(...kb);
@@ -685,7 +686,9 @@ function frameView(){
   const iso = w/2 - (cr + (w-cr)*0.42);
   const side = w < 1320 ? 0.22 : 0.17;   // with no cards behind the text, keep the model clear of it at in-between widths
   if(w>900) camera.setViewOffset(w,h,-w*side*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
-  camera.zoom = 1 - (w>900 ? 0.2 : 0.08)*xa;
+  // on the opening screen, pull the model back a touch so it sits clear of the title and the mode bar
+  const hz = Math.max(0, 1-Math.min(1, cur*1.5));
+  camera.zoom = (1 - (w>900 ? 0.2 : 0.08)*xa) * (1 - (w>900 ? (w<1500 ? 0.12 : 0.06) : 0)*hz);
   camera.updateProjectionMatrix();
 }
 function resize(){
