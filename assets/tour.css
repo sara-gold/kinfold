@@ -110,16 +110,20 @@ html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
 .card .changes{margin:0;padding-left:1.3em;display:grid;gap:6px;color:var(--sub);font-size:16px}
 .card .changes b{color:var(--ink)}
 
-/* three-mode switcher on the right edge of the hero: one tap shows each mode on the 3D model */
+/* three-mode bar on the right edge of the hero: hover (or tap) a mode to show it on the 3D model */
 .hero{position:relative}
-.mode-rail{position:absolute;right:clamp(12px,2.4vw,40px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:10px;width:124px}
-.mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:12px;background:color-mix(in oklch,var(--surface) 45%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);color:var(--sub);min-height:0;transition:border-color .2s,background .2s}
+.mode-rail{position:absolute;right:clamp(12px,2.4vw,40px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:2px;width:132px;padding:6px;border-radius:16px;background:color-mix(in oklch,var(--surface) 45%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:11px;background:transparent;border:0;color:var(--sub);min-height:0;transition:transform .25s ease,background .25s ease,color .25s ease;transform-origin:center}
 .mode-rail .mode img{width:100%;height:76px;object-fit:contain}
 .mode-rail .mode span{font:800 14px/1.2 Nunito,sans-serif}
-.mode-rail .mode:hover{border-color:var(--brand)}
-.mode-rail .mode[aria-pressed=true]{background:color-mix(in oklch,var(--surface) 65%,transparent);color:var(--ink);border:2px solid var(--ink);padding:7px 5px 9px}
+.mode-rail .mode[aria-pressed=true]{background:color-mix(in oklch,var(--surface) 80%,transparent);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.mode-rail .mode:hover,.mode-rail .mode:focus-visible{transform:scale(1.07);z-index:1}
 @media(max-width:900px){
   .hero{flex-direction:column;align-items:stretch;justify-content:center;gap:20px}
   .mode-rail{position:static;transform:none;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}
   .mode-rail .mode img{height:64px}
 }
+@media(prefers-reduced-motion:reduce){.mode-rail .mode{transition:none}.mode-rail .mode:hover{transform:none}}
+
+/* walking footprints (assets/footsteps.js): above the 3D model, under the text */
+.footsteps{position:fixed;inset:0;z-index:0;pointer-events:none}

@@ -614,8 +614,8 @@ let heroT = 0, heroTarget = 0, heroS = 0, heroSTarget = 0;
 // "Discovering the world": swing round to the grandparent's side so the raised seat faces you
 let heroV = 0, heroVTarget = 0; const HERO_SPIN = -Math.PI/2;
 const modeBtns = [...document.querySelectorAll('.mode')];
-modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0); heroVTarget = (+b.dataset.mode===0 && heroSTarget===1) ? 1 : 0;
-  modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
+modeBtns.forEach(b=>['click','mouseenter','focus'].forEach(ev=>b.addEventListener(ev,()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0); heroVTarget = (+b.dataset.mode===0 && heroSTarget===1) ? 1 : 0;
+  modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); })));
 window.kinfoldGL = true;
 const anchors = [...document.querySelectorAll('.stop'), document.getElementById('model-spot')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
