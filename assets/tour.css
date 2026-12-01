@@ -113,7 +113,6 @@ html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
 /* three-mode switcher on the right edge of the hero: one tap shows each mode on the 3D model */
 .hero{position:relative}
 .mode-rail{position:absolute;right:clamp(12px,2.4vw,40px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:10px;width:124px}
-.rail-h{margin:0;text-align:center;font-size:13px;font-weight:800;color:var(--brand-text)}
 .mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:12px;background:color-mix(in oklch,var(--surface) 45%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);color:var(--sub);min-height:0;transition:border-color .2s,background .2s}
 .mode-rail .mode img{width:100%;height:76px;object-fit:contain}
 .mode-rail .mode span{font:800 14px/1.2 Nunito,sans-serif}
@@ -122,6 +121,5 @@ html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
 @media(max-width:900px){
   .hero{flex-direction:column;align-items:stretch;justify-content:center;gap:20px}
   .mode-rail{position:static;transform:none;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));max-width:460px}
-  .rail-h{grid-column:1/-1;text-align:left}
   .mode-rail .mode img{height:64px}
 }
