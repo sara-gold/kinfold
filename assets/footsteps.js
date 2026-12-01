@@ -8,7 +8,7 @@
   const gl = document.getElementById('gl');
   (gl && gl.parentNode ? gl.parentNode.insertBefore(cv, gl.nextSibling) : document.body.prepend(cv));
   const g = cv.getContext('2d');
-  const INK = '79,106,122', PEAK = 0.38, SPEED = 85, TRAIL = 820;   // px of path per second; how long a trail stays
+  const INK = '79,106,122', PEAK = 0.38, SPEED = 135, TRAIL = 900;   // px of path per second; how long a trail stays
   let W=0, H=0, dpr=1, pts=[], len=[], total=0, steps=[], head=-1, last=0;
 
   // smooth curve through control points (Catmull-Rom), sampled densely, with arc length
@@ -39,7 +39,7 @@
       const [x,y,a]=at(s), side=n%2?1:-1, o=offset+side*spread;
       steps.push({s,x:x+Math.cos(a+Math.PI/2)*o,y:y+Math.sin(a+Math.PI/2)*o,a,kind,left:side<0});
     }};
-    lay(72,-36,12,'shoe'); lay(38,28,7,'baby');
+    lay(88,-46,14,'shoe'); lay(48,36,9,'baby');
     steps.sort((p,q)=>p.s-q.s);
   }
   function at(s){
@@ -53,14 +53,23 @@
     return s;
   }
   function shoe(left){
-    g.scale(1.45,1.45);
+    g.scale(1.8,1.8);
     g.beginPath(); g.ellipse(0,-6,5.6,9.5,left?-.06:.06,0,Math.PI*2); g.fill();
     g.beginPath(); g.ellipse(left?.4:-.4,10.5,4.3,5,0,0,Math.PI*2); g.fill();
   }
+  // a little bare foot: heel, narrow arch on the big-toe side, wide ball, five toes curving down from the big toe
   function baby(left){
-    const m=left?-1:1; g.scale(1.75,1.75);
-    g.beginPath(); g.ellipse(0,1.5,3.3,5.6,0,0,Math.PI*2); g.fill();
-    [[-2.9,-6.2,1.45],[-1,-7.1,1.05],[.7,-7,.95],[2.2,-6.4,.85],[3.4,-5.3,.75]].forEach(([x,y,r])=>{g.beginPath();g.arc(x*m,y,r,0,Math.PI*2);g.fill()});
+    const m=left?1:-1; g.scale(2.3*m,2.3);
+    g.beginPath();
+    g.moveTo(0.2,7.2);
+    g.bezierCurveTo(2.6,7.2,3.1,4.6,2.9,2.2);      // outer heel to outer edge
+    g.bezierCurveTo(2.8,0,3.6,-2,3.4,-3.6);        // outer edge to the ball
+    g.bezierCurveTo(3.2,-5.2,-2.3,-5.6,-2.9,-3.9); // across the ball
+    g.bezierCurveTo(-3.2,-2.6,-1.5,-1.2,-1.4,0.9); // in toward the arch
+    g.bezierCurveTo(-1.3,3.2,-2.4,7.2,0.2,7.2);    // arch back to the heel
+    g.fill();
+    [[-2.1,-6.9,1.35,1.6],[-0.1,-7.3,0.85,1.0],[1.3,-6.9,0.75,0.9],[2.45,-6.1,0.65,0.8],[3.3,-5.0,0.55,0.7]]
+      .forEach(([x,y,rx,ry])=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()});
   }
   function frame(t){
     const dt=Math.min(.25,(t-(last||t))/1000); last=t;

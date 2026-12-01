@@ -112,10 +112,10 @@ html:has(body.tour){scroll-snap-type:y mandatory;scroll-padding-top:0}
 
 /* three-mode bar on the right edge of the hero: hover (or tap) a mode to show it on the 3D model */
 .hero{position:relative}
-.mode-rail{position:absolute;right:clamp(10px,2vw,40px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:2px;width:116px;padding:5px;border-radius:16px;background:color-mix(in oklch,var(--surface) 45%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mode-rail{position:absolute;right:clamp(8px,1.4vw,28px);top:50%;transform:translateY(-50%);z-index:2;display:grid;gap:2px;width:104px;padding:5px;border-radius:16px;background:color-mix(in oklch,var(--surface) 45%,transparent);border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .mode-rail .mode{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px;border-radius:11px;background:transparent;border:0;color:var(--sub);min-height:0;transition:transform .25s ease,background .25s ease,color .25s ease;transform-origin:center}
-.mode-rail .mode img{width:100%;height:66px;object-fit:contain}
-.mode-rail .mode span{font:800 14px/1.2 Nunito,sans-serif}
+.mode-rail .mode img{width:100%;height:60px;object-fit:contain}
+.mode-rail .mode span{font:800 13px/1.2 Nunito,sans-serif}
 .mode-rail .mode[aria-pressed=true]{background:color-mix(in oklch,var(--surface) 80%,transparent);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .mode-rail .mode:hover,.mode-rail .mode:focus-visible{transform:scale(1.07);z-index:1}
 @media(max-width:900px){

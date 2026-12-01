@@ -684,11 +684,14 @@ function frameView(){
   // centre the exploded parts in the space right of the text card, leaving room for the label column
   const card = document.querySelector('.xstop .card'), cr = card ? card.getBoundingClientRect().right : w*0.36;
   const iso = w/2 - (cr + (w-cr)*0.42);
-  const side = w < 1320 ? 0.22 : 0.17;   // with no cards behind the text, keep the model clear of it at in-between widths
+  const hzs = Math.max(0, 1-Math.min(1, cur*1.5));
+  const side = (w < 1320 ? 0.22 - 0.025*hzs : 0.17 + (w >= 1500 ? 0.03 : 0)*hzs);   // with no cards behind the text, keep the model clear of it at in-between widths
   if(w>900) camera.setViewOffset(w,h,-w*side*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
   // on the opening screen, pull the model back a touch so it sits clear of the title and the mode bar
+  // on the opening screen the model is shown a little larger, and nudged right to fill the space beside the title
   const hz = Math.max(0, 1-Math.min(1, cur*1.5));
-  camera.zoom = (1 - (w>900 ? 0.2 : 0.08)*xa) * (1 - (w>900 ? (w<1500 ? 0.12 : 0.06) : 0)*hz);
+  const grow = w>900 ? Math.max(0.04, Math.min(0.16, (w-1150)/2400)) : 0.06;   // wider screens have more room to fill
+  camera.zoom = (1 - (w>900 ? 0.2 : 0.08)*xa) * (1 + grow*hz);
   camera.updateProjectionMatrix();
 }
 function resize(){
