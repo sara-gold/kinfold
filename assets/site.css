@@ -201,27 +201,6 @@ h1{font-family:"Leckerli One",cursive;font-style:normal;font-weight:400;font-var
 /* page titles drawn as hand lettering: an image of the words, with the words as its alt text */
 h1.title-art{line-height:0;margin-bottom:6px}
 h1.title-art img{display:block;width:min(100%,clamp(300px,42vw,620px));height:auto}
-/* nav links sit on soft blue foam-toy shapes (a block, a ball, a triangle) that tumble apart on hover */
-.site-nav a.foamlink{position:relative;display:inline-grid;place-items:center;padding:7px 15px;margin:0 3px;color:var(--ink);font-weight:800;isolation:isolate;text-decoration:none}
-.foamlink .w{position:relative;z-index:1}
-.foamlink i{position:absolute;z-index:0;display:block;transition:transform .6s cubic-bezier(.3,1.55,.45,1)}
-.foamlink .f1{inset:3px 0;border-radius:13px;background:#6A8299;transform:rotate(-2deg)}
-.foamlink .f2{width:14px;height:14px;border-radius:50%;background:#8FA4B7;top:-5px;right:-6px}
-.foamlink .f3{width:17px;height:15px;background:#A3B5C5;clip-path:polygon(50% 0,100% 100%,0 100%);bottom:-5px;left:-7px;transform:rotate(-12deg)}
-.foamlink + .foamlink .f1{transform:rotate(2deg);background:#7890A6}
-.foamlink + .foamlink .f2{top:auto;bottom:-6px;right:-4px;background:#A3B5C5}
-.foamlink + .foamlink .f3{bottom:auto;top:-6px;left:-5px;transform:rotate(14deg);background:#8FA4B7}
-.foamlink:hover .f1,.foamlink:focus-visible .f1{transform:translate(3px,7px) rotate(-9deg)}
-.foamlink:hover .f2,.foamlink:focus-visible .f2{transform:translate(18px,-4px) rotate(140deg)}
-.foamlink:hover .f3,.foamlink:focus-visible .f3{transform:translate(-14px,12px) rotate(-80deg)}
-.foamlink + .foamlink:hover .f1{transform:translate(-3px,7px) rotate(9deg)}
-.foamlink + .foamlink:hover .f2{transform:translate(14px,12px) rotate(-120deg)}
-.foamlink + .foamlink:hover .f3{transform:translate(-18px,-2px) rotate(90deg)}
-.foamlink[aria-current=page] .f1{background:#566E85}
-.site-nav a.foamlink[aria-current=page]{text-decoration:none}
-@media(prefers-reduced-motion:reduce){.foamlink i{transition:none}}
-.site-nav a.foamlink:not(.logo):not(.btn){color:#fff;font-size:15px}
-.site-nav a.foamlink:not(.logo):not(.btn):hover,.site-nav a.foamlink[aria-current=page]{color:#fff}
 /* a soft light-blue glow rising from the very bottom of the screen, behind everything */
 body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(26vh,260px);z-index:5;pointer-events:none;mix-blend-mode:multiply;
   background:linear-gradient(to top,color-mix(in oklch,var(--sky) 75%,transparent),color-mix(in oklch,var(--sky) 30%,transparent) 45%,transparent)}
@@ -233,3 +212,23 @@ body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:min(26vh,2
 .iconlist .ico svg{width:28px;height:28px}
 .iconlist li:hover .ico{transform:rotate(-8deg) scale(1.08)}
 @media(prefers-reduced-motion:reduce){.iconlist .ico{transition:none}}
+/* nav links sit on foam-toy shapes (a block, a ball, a triangle) in the title blue; on hover the pieces fall apart */
+.site-nav a.foamlink{position:relative;display:inline-grid;place-items:center;padding:10px 20px;margin:0 6px;font-weight:800;isolation:isolate;text-decoration:none}
+.site-nav a.foamlink:not(.logo):not(.btn),.site-nav a.foamlink:not(.logo):not(.btn):hover,.site-nav a.foamlink[aria-current=page]{color:#fff;font-size:17px;text-decoration:none}
+.foamlink .w{position:relative;z-index:1;transition:color .25s}
+.foamlink i{position:absolute;z-index:0;display:block;background:#6A8299;transition:transform .7s cubic-bezier(.3,1.45,.45,1)}
+.foamlink .f1{inset:2px 0;border-radius:16px;transform:rotate(-2deg)}
+.foamlink .f2{width:22px;height:22px;border-radius:50%;top:-9px;right:-9px}
+.foamlink .f3{width:26px;height:23px;clip-path:polygon(50% 0,100% 100%,0 100%);bottom:-9px;left:-11px;transform:rotate(-12deg)}
+.foamlink + .foamlink .f1{transform:rotate(2deg)}
+.foamlink + .foamlink .f2{top:auto;bottom:-9px;right:-8px}
+.foamlink + .foamlink .f3{bottom:auto;top:-10px;left:-9px;transform:rotate(14deg)}
+/* falling apart: the block tips and slides, the ball drops and rolls away, the triangle tumbles off */
+.foamlink:hover .f1,.foamlink:focus-visible .f1{transform:translate(2px,5px) rotate(-7deg)}
+.foamlink:hover .f2,.foamlink:focus-visible .f2{transform:translate(20px,34px) rotate(200deg)}
+.foamlink:hover .f3,.foamlink:focus-visible .f3{transform:translate(-18px,26px) rotate(-120deg)}
+.foamlink + .foamlink:hover .f1,.foamlink + .foamlink:focus-visible .f1{transform:translate(-2px,5px) rotate(7deg)}
+.foamlink + .foamlink:hover .f2,.foamlink + .foamlink:focus-visible .f2{transform:translate(24px,22px) rotate(-180deg)}
+.foamlink + .foamlink:hover .f3,.foamlink + .foamlink:focus-visible .f3{transform:translate(-22px,40px) rotate(150deg)}
+@media(prefers-reduced-motion:reduce){.foamlink i{transition:none}}
+@media(max-width:700px){.site-nav a.foamlink{padding:7px 14px}.site-nav a.foamlink:not(.logo):not(.btn){font-size:15px}}
