@@ -93,6 +93,14 @@
   }
 
   const makers={pie,blocks,cane,abacus};
+  // each illustration tilts a little toward the mouse
+  if(!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches){
+    let raf=0,mx=0,my=0;
+    addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;
+      document.querySelectorAll('.stat-art svg').forEach(s=>{const b=s.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;
+        const dx=Math.max(-1,Math.min(1,(mx-(b.left+b.width/2))/(innerWidth/2))), dy=Math.max(-1,Math.min(1,(my-(b.top+b.height/2))/(innerHeight/2)));
+        s.style.transform=`rotateY(${(dx*14).toFixed(1)}deg) rotateX(${(-dy*10).toFixed(1)}deg) translate(${(dx*6).toFixed(1)}px,${(dy*4).toFixed(1)}px)`})})},{passive:true});
+  }
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in');if(e.target._go&&!reduce)e.target._go()}),{threshold:.3});
   document.querySelectorAll('.vz,.stat').forEach(f=>{const h=f.querySelector('[data-viz]');const go=h&&makers[h.dataset.viz]&&makers[h.dataset.viz](h);f._go=go;if(reduce)f.classList.add('in');io.observe(f)});
 })();

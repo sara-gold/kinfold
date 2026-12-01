@@ -613,6 +613,10 @@ const K = [
 let heroT = 0, heroTarget = 0, heroS = 0, heroSTarget = 0;
 // "Discovering the world": swing round to the grandparent's side so the raised seat faces you
 let heroV = 0, heroVTarget = 0; const HERO_SPIN = -Math.PI/2;
+// the model turns a little toward wherever the mouse is on the screen (mouse only, eased)
+const ptr = {x:0,y:0,tx:0,ty:0};
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  addEventListener('pointermove', e=>{ ptr.tx = (e.clientX/innerWidth)*2-1; ptr.ty = (e.clientY/innerHeight)*2-1; }, {passive:true});
 const modeBtns = [...document.querySelectorAll('.mode')];
 modeBtns.forEach(b=>['click','mouseenter','focus'].forEach(ev=>b.addEventListener(ev,()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0); heroVTarget = (+b.dataset.mode===0 && heroSTarget===1) ? 1 : 0;
   modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); })));
@@ -642,7 +646,8 @@ function frame(now){
   let daz = b.s.az-a.s.az; if(daz>Math.PI) daz-=2*Math.PI; if(daz<-Math.PI) daz+=2*Math.PI;
   heroV = reduce ? heroVTarget : heroV + Math.sign(heroVTarget-heroV)*Math.min(Math.abs(heroVTarget-heroV), dt/1.6);
   const hv = smooth(heroV)*(1-Math.min(1,Math.max(0,cur)));
-  const r = a.s.r*Math.pow(b.s.r/a.s.r,f), az = a.s.az+daz*f+HERO_SPIN*hv, el = a.s.el+(b.s.el-a.s.el)*f+0.14*hv, lift = Math.sin(Math.PI*f)*0.12*Math.min(1,Math.abs(daz));
+  ptr.x += (ptr.tx-ptr.x)*Math.min(1,dt*4); ptr.y += (ptr.ty-ptr.y)*Math.min(1,dt*4);
+  const r = a.s.r*Math.pow(b.s.r/a.s.r,f), az = a.s.az+daz*f+HERO_SPIN*hv+ptr.x*0.16, el = a.s.el+(b.s.el-a.s.el)*f+0.14*hv-ptr.y*0.07, lift = Math.sin(Math.PI*f)*0.12*Math.min(1,Math.abs(daz));
   camera.position.set(lookAt.x+r*Math.cos(el+lift)*Math.cos(az), lookAt.y+r*Math.cos(el+lift)*Math.sin(az), lookAt.z+r*Math.sin(el+lift));
   camera.lookAt(lookAt);
   const scrolled = a.m + (b.m-a.m)*Math.min(1,Math.max(0,(cur-i)*1.15-0.08));
