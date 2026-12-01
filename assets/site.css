@@ -3,10 +3,10 @@
    COLOUR and TYPE: oat and warm brown; sky blue marks robotics only. Fraunces (low SOFT, sharper) for H1/H2 and numbers, Nunito for everything else.
    SHAPE: small radii (6-12px) for surfaces and buttons; full pills only for toggles and tags. Flat surfaces, no shadows. */
 :root{color-scheme:light;
-  --bg:light-dark(#f3ede5,#1f1a17);--surface:light-dark(#fbf8f4,#28221e);--ink:light-dark(#3e342d,#efe6dc);--sub:light-dark(#5f534a,#c2b4a6);
-  --line:light-dark(#e7ddd1,#3b322c);--brand:light-dark(#8a7465,#c8b3a2);--brand-ink:light-dark(#fffaf5,#231c18);--brand-text:light-dark(#6b5749,#d2bfae);
-  --sky:light-dark(#c8dbe7,#9dbdd1);--sky-ink:light-dark(#2f4350,#172530);--deep:light-dark(#4f6a7a,#c4d9e6);
-  --wood:light-dark(#e2c79f,#cdb08a);--cta:light-dark(#3f5866,#c4d9e6);--cta-ink:light-dark(#ffffff,#172530);--stage:light-dark(#ebe2d6,#221c18);
+  --bg:light-dark(oklch(94.9% 0.012 75),oklch(22.3% 0.010 53));--surface:light-dark(oklch(98.0% 0.006 75),oklch(25.7% 0.012 56));--ink:light-dark(oklch(33.3% 0.019 57),oklch(92.9% 0.017 71));--sub:light-dark(oklch(45.1% 0.021 59),oklch(77.8% 0.025 67));
+  --line:light-dark(oklch(47.1% 0.092 65 / 0.16),oklch(75.1% 0.046 55 / 0.12));--brand:light-dark(oklch(57.6% 0.036 56),oklch(78.0% 0.034 61));--brand-ink:light-dark(oklch(98.8% 0.009 68),oklch(23.3% 0.013 52));--brand-text:light-dark(oklch(47.3% 0.034 57),oklch(81.6% 0.032 64));
+  --sky:light-dark(oklch(88.1% 0.026 235),oklch(78.1% 0.045 236));--sky-ink:light-dark(oklch(37.2% 0.034 237),oklch(25.7% 0.028 243));--deep:light-dark(oklch(50.9% 0.041 235),oklch(87.4% 0.029 235));
+  --wood:light-dark(oklch(84.3% 0.061 77),oklch(77.3% 0.061 74));--cta:light-dark(oklch(44.6% 0.038 233),oklch(87.4% 0.029 235));--cta-ink:light-dark(oklch(100.0% 0 0),oklch(25.7% 0.028 243));--stage:light-dark(oklch(91.7% 0.019 75),oklch(23.2% 0.012 56));
   --pad:max(5vw,16px);--max:1240px}
 /* light only: the site has no dark mode */
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .skip:focus{left:8px}
 
 /* ---------- navigation ---------- */
-.site-nav{position:fixed;top:0;left:0;right:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.site-nav{position:fixed;top:0;left:0;right:0;z-index:10;background:color-mix(in oklch,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .site-nav .in{max-width:calc(var(--max) + 2*var(--pad));margin:0 auto;display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:12px var(--pad)}
 .logo{font-weight:800;font-size:21px;text-decoration:none;letter-spacing:-.02em;margin-right:auto}
 .site-nav a:not(.logo):not(.btn){text-decoration:none;font-weight:700;font-size:14px;color:var(--sub)}
@@ -37,7 +37,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 /* ---------- buttons, tags ---------- */
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:10px;font:800 15px Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .btn.primary{background:var(--cta);color:var(--cta-ink)}
-.btn.primary:hover{background:color-mix(in srgb,var(--cta) 88%,#000)}
+.btn.primary:hover{background:color-mix(in oklch,var(--cta) 88%,black)}
 .btn.soft{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .lead{font-size:18px;color:var(--sub)}
@@ -78,7 +78,7 @@ tr:last-child td{border-bottom:0}
 thead th{font-weight:800;font-size:16px}
 tbody th{font-weight:700}
 td.c,th.c{text-align:center;width:17%}
-th.k,td.k{background:color-mix(in srgb,var(--wood) 22%,transparent)}
+th.k,td.k{background:color-mix(in oklch,var(--wood) 22%,transparent)}
 .yes{color:var(--deep);font-weight:800}.no{color:var(--sub)}
 .note{font-size:14px;color:var(--sub);max-width:70ch}
 
@@ -87,7 +87,7 @@ th.k,td.k{background:color-mix(in srgb,var(--wood) 22%,transparent)}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:6px;align-content:start}
 .stat strong{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(32px,4vw,44px);line-height:1}
 .stat span{color:var(--sub);font-size:15px}
-.honest{background:color-mix(in srgb,var(--wood) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--wood) 60%,var(--line));border-radius:8px;padding:16px 18px;font-size:15px;max-width:80ch}
+.honest{background:color-mix(in oklch,var(--wood) 22%,var(--bg));border:1px solid color-mix(in oklch,var(--wood) 60%,var(--line));border-radius:8px;padding:16px 18px;font-size:15px;max-width:80ch}
 .timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .timeline li{display:grid;grid-template-columns:22px 1fr;gap:16px;padding-bottom:22px;position:relative}
 .timeline li::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--brand);background:var(--bg);margin-top:5px;position:relative;z-index:1}
@@ -127,7 +127,7 @@ th.k,td.k{background:color-mix(in srgb,var(--wood) 22%,transparent)}
 .headline-stat .vs span,.headline-stat .vs i{font-weight:800;color:var(--sub);font-style:normal}
 @media(max-width:900px){.headline-stat{grid-template-columns:1fr}}
 /* status line and plain text links */
-.status{font-size:14px;color:var(--sub);border-left:3px solid var(--wood);padding-left:10px}
+.status{font-size:14px;color:var(--sub)}
 .text-link{font-weight:800;color:var(--ink);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:5px}
 .text-link:hover{text-decoration-color:var(--ink)}
 
@@ -138,7 +138,6 @@ th.k,td.k{background:color-mix(in srgb,var(--wood) 22%,transparent)}
 .row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 40px;padding:20px 0;border-bottom:1px solid var(--line)}
 .row p{color:var(--sub);max-width:62ch}
 .row h3 .tag{font-size:11px;padding:1px 8px;vertical-align:3px;margin-left:6px}
-.row.robotic h3{box-shadow:inset 3px 0 0 var(--sky);padding-left:12px}
 .lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px;max-width:900px}
 .lists h3{margin-bottom:8px}
 .lists ul{margin:0;padding-left:18px;color:var(--sub);display:grid;gap:4px}

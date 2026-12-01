@@ -597,8 +597,8 @@ const K = [
   {p:[2.05,-2.4,1.3], t:[0,0,0.42], m:0},
   {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},   // steady for them: grips
   {p:[-0.92,-1.22,1.22], t:[-0.56,-0.06,0.86], m:0, x:0},                     //   exploded: grip covers, sensors, button pod
-  {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
-  {p:[-1.25,-1.05,1.15], t:[0.02,0,0.7], m:0, st:1, b:[0.0,-0.1,0.66]},   // sitting up: the seat replaces the carrycot
+  {p:[-1.91,-0.77,1.77], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
+  {p:[-1.76,-1.47,1.33], t:[0.02,0,0.7], m:0, st:1, b:[0.0,-0.1,0.66]},   // sitting up: the seat replaces the carrycot
   {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0, st:1},                       // safe anywhere: side view of the stance
   {p:[0.2,-0.3,0.4], t:[-0.45,-0.45,0.15], m:0, st:1, x:3},             //   exploded: close on the rear wheel hub: brake, encoder, actuator
   {p:[0.42,-3.0,-0.7], t:[0,-0.05,0.26], m:0, st:1, x:6},               //   underneath: the wire from the wheel to the battery
@@ -672,7 +672,8 @@ function frameView(){
   // centre the exploded parts in the space right of the text card, leaving room for the label column
   const card = document.querySelector('.xstop .card'), cr = card ? card.getBoundingClientRect().right : w*0.36;
   const iso = w/2 - (cr + (w-cr)*0.36);
-  if(w>900) camera.setViewOffset(w,h,-w*0.17*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
+  const side = w < 1320 ? 0.22 : 0.17;   // with no cards behind the text, keep the model clear of it at in-between widths
+  if(w>900) camera.setViewOffset(w,h,-w*side*(1-xa) + iso*xa,0,w,h); else camera.setViewOffset(w,h,0,h*0.2,w,h);
   camera.zoom = 1 - (w>900 ? 0.12 : 0.08)*xa;
   camera.updateProjectionMatrix();
 }

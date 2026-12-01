@@ -2,9 +2,9 @@
 :root{
   /* shared colours come from site.css; only the viewer's own tokens live here */
   --accent:var(--ink); --accent-ink:var(--bg);
-  --soft:light-dark(#e3ecf1,#2c3740); --soft-ink:var(--deep);
-  --warn-bg:light-dark(#f7efe4,#2e261e); --warn-line:light-dark(#e0c29a,#b8915e); --warn-ink:light-dark(#6e5640,#ead6bd);
-  --label-bg:color-mix(in srgb,var(--surface) 94%,transparent); --label-ink:var(--ink);
+  --soft:light-dark(oklch(93.8% 0.012 232),oklch(33.0% 0.022 243)); --soft-ink:var(--deep);
+  --warn-bg:light-dark(oklch(95.5% 0.017 76),oklch(27.5% 0.019 67)); --warn-line:light-dark(oklch(67.9% 0.114 71 / 0.45),oklch(80.3% 0.101 74 / 0.75)); --warn-ink:light-dark(oklch(47.2% 0.046 64),oklch(88.6% 0.040 73));
+  --label-bg:color-mix(in oklch,var(--surface) 94%,transparent); --label-ink:var(--ink);
   --f-body:Nunito,"Nunito Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --f-display:Fraunces,Georgia,"Times New Roman",serif;
 }
@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-
 .stagebar>*{pointer-events:auto}
 .right{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .chips{display:flex;gap:7px;align-items:center;background:var(--label-bg);border:1px solid var(--line);border-radius:100px;padding:6px 12px 6px 7px}
-.chip{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(80,60,45,.14)}
+.chip{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px oklch(37.4% 0.037 58 / 0.14)}
 .chip[aria-pressed="true"]{border-color:var(--brand)}
 .chipname{font-size:12px;font-weight:700;color:var(--label-ink);margin-left:4px;min-width:104px}
 .toggle{cursor:pointer;background:var(--label-bg);border:1px solid var(--line);border-radius:100px;padding:8px 13px;font:700 12px var(--f-body);color:var(--label-ink)}
