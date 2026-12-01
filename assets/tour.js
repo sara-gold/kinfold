@@ -87,6 +87,17 @@ const P = {
   felt:    c  => M({color:c,roughness:1,sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(W)}),
 };
 
+// internals: circuit boards, chips, metal, copper, wiring; and the frame turns see-through in the technical views
+Object.assign(P, {
+  pcb:    () => M({color:'#3f5866',roughness:.45,metalness:.1,clearcoat:.5}),
+  chip:   () => M({color:'#3e342d',roughness:.35}),
+  metal:  () => M({color:'#d9d6d0',metalness:.7,roughness:.32}),
+  copper: () => M({color:'#c8925a',metalness:.65,roughness:.35}),
+});
+
+const XR = [], xr = m => (XR.push(m), m);
+{ const f = P.frame; P.frame = () => xr(f()); }
+
 // ---------- geometry helpers ----------
 const V = (x,y,z)=>new THREE.Vector3(x,y,z);
 function mesh(geo, mat){ const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m; }
@@ -109,6 +120,19 @@ function sleeve(pts, t0, t1, rMax, mat, n=0.28){
   geo.computeVertexNormals(); return mesh(geo,mat);
 }
 const sq = (v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);
+// flat webbing: a w×t rectangle swept along a curve, lying on a surface whose normal is N
+function strap(pts, w, t, mat, N=[0,0,1], n=48, across=false){   // across: N is the fixed width direction instead of the surface normal
+  const c = new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'centripetal'), Nv = V(...N), pos=[], uv=[], idx=[];
+  const ring = [];
+  for(let i=0;i<=n;i++){ const p = c.getPointAt(i/n), T = c.getTangentAt(i/n), B = across ? Nv.clone() : T.clone().cross(Nv).normalize(), Nn = B.clone().cross(T).normalize();
+    const a = B.clone().multiplyScalar(w/2), b = Nn.clone().multiplyScalar(t/2);
+    ring.push([p.clone().add(a).add(b), p.clone().sub(a).add(b), p.clone().sub(a).sub(b), p.clone().add(a).sub(b)]); }
+  for(let k=0;k<4;k++){ const base = pos.length/3;
+    for(let i=0;i<=n;i++){ const A = ring[i][k], B2 = ring[i][(k+1)%4]; pos.push(A.x,A.y,A.z, B2.x,B2.y,B2.z); uv.push(i/n*4,0, i/n*4,1); }
+    for(let i=0;i<n;i++){ const q = base+i*2; idx.push(q,q+2,q+1, q+1,q+2,q+3); } }
+  const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.computeVertexNormals(); return mesh(g, mat);
+}
 function wheel(R, w){
   const g = new THREE.Group(), t = w*0.5;
   const tire = mesh(new THREE.TorusGeometry(R-t, t, 28, 80), P.tire()); tire.rotation.x = Math.PI/2; tire.scale.z = 1.06; g.add(tire);
@@ -124,6 +148,15 @@ function swivelWheel(R, at){
   const w = wheel(R,0.042); w.position.set(x-0.012,y,R); g.add(w); return g;
 }
 
+// ---------- exploded views: each chapter's parts slide apart along their own offsets ----------
+// X(ch, obj, offset): obj moves by offset (in its parent's frame) as chapter ch explodes.
+// IN(ch, obj): an inner part (sensor, board, battery, wiring) that only shows while chapter ch (or one of a list) is exploded.
+const XP = [], INNER = [];
+const X = (c,o,d)=>{ XP.push({c,o,d:V(...d),base:o.position.clone()}); return o; };
+const IN = (c,o)=>{ INNER.push({cs:[].concat(c),o}); o.visible = false; return o; };
+const ringX = (r,t,pos,mat)=>{ const m = mesh(new THREE.TorusGeometry(r,t,10,40).rotateY(Math.PI/2), mat); m.position.set(...pos); return m; };   // ring around an x-axis tube
+const ringY = (r,t,pos,mat)=>{ const m = mesh(new THREE.TorusGeometry(r,t,10,40).rotateX(Math.PI/2), mat); m.position.set(...pos); return m; };   // ring around a y-axis axle
+
 // ---------- Kinfold frame (P00036 dimensions) ----------
 const HUB = 0.40, WB = 0.4665, TRK = 0.332, GRIP_Z = 0.841, YS = 0.27, TR = 0.017;
 const rear = new THREE.Group(), front = new THREE.Group(), cot = new THREE.Group();
@@ -134,16 +167,38 @@ for(const s of [-1,1]){
   const pts = line.getSpacedPoints(240);
   let hi = 0; pts.forEach((p,i)=>{ if(Math.abs(p.x) < Math.abs(pts[hi].x)) hi = i; });
   front.add(tubeFrom(pts.slice(0,hi+1), TR, P.frame(), 120));
-  front.add(sleeve(pts.slice(0,hi+1),0.16,0.8,0.029,P.shell()));
+  front.add(sleeve(pts.slice(0,hi+1),0.16,0.8,0.029,xr(P.shell())));
   rear.add(tubeFrom(pts.slice(hi).filter(p=>p.x > -0.455), TR, P.frame(), 160));
-  rear.add(capsule([-0.468,s*YS,GRIP_Z],[-0.53,s*YS,GRIP_Z],0.025,P.leather()));
-  for(const x of [-0.466,-0.532]){ const st = mesh(new THREE.TorusGeometry(0.0247,0.0015,8,40), P.shell()); st.rotation.y = Math.PI/2; st.position.set(x,s*YS,GRIP_Z); rear.add(st); }
-  rear.add(pebble(0.016,0.027,0.027,[-0.556,s*YS,GRIP_Z],P.wood()));
-  rear.add(path([[-0.452,s*YS,GRIP_Z-0.022],[-0.49,s*YS,GRIP_Z-0.046],[-0.532,s*YS,GRIP_Z-0.042]],0.0075,P.shell(),24));
+  const gripCover = X(0, new THREE.Group(), [-0.15,0,0]); rear.add(gripCover);
+  gripCover.add(capsule([-0.468,s*YS,GRIP_Z],[-0.53,s*YS,GRIP_Z],0.025,P.leather()));
+  for(const x of [-0.466,-0.532]){ const st = mesh(new THREE.TorusGeometry(0.0247,0.0015,8,40), P.shell()); st.rotation.y = Math.PI/2; st.position.set(x,s*YS,GRIP_Z); gripCover.add(st); }
+  rear.add(X(0, pebble(0.016,0.027,0.027,[-0.556,s*YS,GRIP_Z],P.wood()), [-0.24,0,0]));
+  rear.add(X(0, path([[-0.452,s*YS,GRIP_Z-0.022],[-0.49,s*YS,GRIP_Z-0.046],[-0.532,s*YS,GRIP_Z-0.042]],0.0075,P.shell(),24), [0,0,-0.08]));
+  { const fsr = IN(0, X(0, new THREE.Group(), [0,0,-0.125])); rear.add(fsr);   // thin-film strip FSR along the finger side of the brake lever: reads how firmly the lever is squeezed
+    const at = (x,dz)=>[x,s*YS,GRIP_Z+dz];
+    fsr.add(strap([at(-0.53,-0.0505),at(-0.49,-0.0545),at(-0.462,-0.04),at(-0.452,-0.03)],0.0085,0.0008,P.chip(),[0,1,0],40,true));   // dark film
+    fsr.add(strap([at(-0.527,-0.0506),at(-0.49,-0.0546),at(-0.466,-0.043)],0.0048,0.0014,P.metal(),[0,1,0],32,true));               // printed sensing area
+    fsr.add(strap([at(-0.452,-0.03),at(-0.449,-0.022),at(-0.447,-0.015)],0.0042,0.0008,P.copper(),[0,1,0],12,true));                  // tail
+    for(const dy of [-0.0012,0.0012]) fsr.add(rbox(0.0012,0.0012,0.006,0.0004,[-0.447,s*YS+dy,GRIP_Z-0.01],P.metal())); }         // connector pins
+  { const fs = IN(0, X(0, new THREE.Group(), [-0.075,0,0])); rear.add(fs);          // proposed force-sensing sleeve under each cushioned grip
+    fs.add(capsule([-0.474,s*YS,GRIP_Z],[-0.524,s*YS,GRIP_Z],0.0195,P.pebble()));
+    for(const x of [-0.482,-0.499,-0.516]) fs.add(ringX(0.0198,0.0016,[x,s*YS,GRIP_Z],P.shell())); }
+  { const lc = IN(0, new THREE.Group()); rear.add(lc);          // load cell with two strain gauges, on top of the handle tube
+    lc.add(rbox(0.05,0.012,0.006,0.002,[-0.499,s*YS,GRIP_Z+0.019],P.metal()));
+    for(const x of [-0.488,-0.51]) lc.add(rbox(0.009,0.009,0.0015,0.0005,[x,s*YS,GRIP_Z+0.0225],P.copper())); }
   const legPts = [[0,s*YS,HUB],[-0.25,s*0.282,0.26],[-WB,s*0.296,0.11]];
   rear.add(path(legPts,TR,P.frame()));
-  rear.add(sleeve(legPts.map(p=>V(...p)),0.16,0.7,0.031,P.shell()));
-  const w = wheel(0.11,0.056); w.position.set(-WB,s*TRK,0.11); rear.add(w);
+  rear.add(sleeve(legPts.map(p=>V(...p)),0.16,0.7,0.031,xr(P.shell())));
+  const w = wheel(0.11,0.056); w.position.set(-WB,s*TRK,0.11); rear.add(X(3, w, [0,s*0.2,0]));
+  rear.add(IN(3, X(3, disc(0.055,0.006,[-WB,s*(TRK-0.004),0.11],P.metal()), [0,s*0.07,0])));          // mechanical brake disc
+  rear.add(IN(3, X(3, ringY(0.032,0.0045,[-WB,s*(TRK+0.006),0.11],P.chip()), [0,s*0.13,0])));        // magnetic encoder ring
+  rear.add(IN(3, rbox(0.012,0.005,0.01,0.001,[-WB,s*(TRK-0.012),0.147],P.pcb())));                    // hall-effect sensor on the axle bracket
+  { const act = IN(3, new THREE.Group()); rear.add(act);         // proposed brake actuator: cover, motor and gearbox, pad
+    const ax = -WB+0.04, ay = s*(TRK-0.022), az = 0.17;
+    act.add(X(3, rbox(0.05,0.026,0.034,0.008,[ax,ay,az],P.pebble()), [0,0,0.1]));
+    act.add(X(3, rod([ax-0.012,ay,az],[ax+0.02,ay,az],0.008,P.metal()), [0,0,0.04]));
+    act.add(X(3, rod([ax-0.022,ay,az],[ax-0.012,ay,az],0.0095,P.copper()), [0,0,0.04]));
+    act.add(rbox(0.016,0.01,0.012,0.003,[-WB+0.012,ay,0.152],P.chip())); }
   rear.add(rod([-WB,s*0.296,0.11],[-WB,s*(TRK-0.02),0.11],0.013,P.frame()));
   rear.add(pebble(0.036,0.03,0.036,[0,s*YS,HUB],P.frame()));
   rear.add(pebble(0.05,0.016,0.05,[0,s*(YS+0.024),HUB],P.shell()));
@@ -152,18 +207,40 @@ for(const s of [-1,1]){
   front.add(rod([WB,s*0.305,0.215],[WB,s*(TRK-0.012),0.215],0.013,P.frame()));
 }
 const rearBrace = path([[-0.33,-0.287,0.2],[-0.33,0,0.215],[-0.33,0.287,0.2]],0.014,P.frame(),30); rear.add(rearBrace);
-rearBrace.add(sleeve([V(-0.33,-0.287,0.2),V(-0.33,0,0.215),V(-0.33,0.287,0.2)],0.12,0.88,0.026,P.trim()));
+rearBrace.add(sleeve([V(-0.33,-0.287,0.2),V(-0.33,0,0.215),V(-0.33,0.287,0.2)],0.12,0.88,0.026,xr(P.trim())));
 front.add(path([[0.3,-0.284,0.285],[0.315,0,0.29],[0.3,0.284,0.285]],0.014,P.frame(),30));
-front.add(sleeve([V(0.3,-0.284,0.285),V(0.315,0,0.29),V(0.3,0.284,0.285)],0.12,0.88,0.025,P.trim()));
+front.add(sleeve([V(0.3,-0.284,0.285),V(0.315,0,0.29),V(0.3,0.284,0.285)],0.12,0.88,0.025,xr(P.trim())));
 front.add(pebble(0.026,0.066,0.026,[0.334,0,0.3],P.shell()));
 front.add(pebble(0.003,0.028,0.004,[0.36,0,0.303],P.glow()));
 // battery and main controller: protected enclosure low under the carrycot, toward the front
-front.add(rbox(0.075,0.2,0.05,0.018,[0.255,0,0.238],P.shell()));
-front.add(rbox(0.004,0.05,0.008,0.003,[0.293,0,0.246],P.glow()));
+front.add(X(3, rbox(0.075,0.2,0.05,0.018,[0.255,0,0.238],P.shell()), [0.02,-0.5,0.24]));
+front.add(X(3, rbox(0.004,0.05,0.008,0.003,[0.293,0,0.246],P.glow()), [0.02,-0.5,0.24]));
+{ const bat = IN(3, new THREE.Group()); front.add(bat);         // removable rechargeable battery: tray, cells, management board
+  bat.add(X(3, rbox(0.064,0.165,0.012,0.004,[0.255,0,0.222],P.wood()), [0.02,-0.5,0]));
+  const cells = X(3, new THREE.Group(), [0.02,-0.5,0.08]); bat.add(cells);
+  for(const y of [-0.06,-0.02,0.02,0.06]){ cells.add(rod([0.229,y,0.24],[0.281,y,0.24],0.0088,P.shell())); cells.add(ringX(0.0089,0.0016,[0.272,y,0.24],P.pebble())); }
+  for(const x of [0.227,0.283]) cells.add(rbox(0.002,0.13,0.006,0.0008,[x,0,0.24],P.metal()));
+  const bms = X(3, new THREE.Group(), [0.02,-0.5,0.15]); bat.add(bms);
+  bms.add(rbox(0.05,0.12,0.003,0.001,[0.255,0,0.256],P.pcb()));
+  for(const y of [-0.03,0.01]) bms.add(rbox(0.012,0.012,0.003,0.001,[0.255,y,0.259],P.chip()));
+  bms.add(rbox(0.012,0.02,0.008,0.002,[0.255,0.05,0.261],P.shell())); }
+{ const ctl = IN(3, X(3, new THREE.Group(), [0.2,-0.82,-0.05])); front.add(ctl);                        // controller board
+  ctl.add(rbox(0.064,0.14,0.003,0.001,[0.255,0,0.238],P.pcb()));
+  ctl.add(rbox(0.018,0.018,0.004,0.001,[0.255,-0.02,0.241],P.chip()));                                    // microcontroller
+  ctl.add(rbox(0.008,0.008,0.003,0.001,[0.24,0.03,0.241],P.chip()));                                      // inertial sensor
+  for(const y of [0.045,0.06]) ctl.add(rbox(0.012,0.01,0.004,0.001,[0.27,y,0.241],P.chip()));            // brake motor drivers
+  for(const x of [0.232,0.278]) ctl.add(rod([x,-0.052,0.239],[x,-0.052,0.254],0.005,P.metal()));         // capacitors
+  for(const y of [-0.066,0.066]) ctl.add(rbox(0.03,0.008,0.008,0.002,[0.255,y,0.243],P.shell())); }       // harness connectors
+front.add(IN(3, rbox(0.016,0.05,0.01,0.003,[0.24,0,0.252],P.shell())));                                   // harness plug where the controller sits
 rear.add(rod([-0.44,-YS,GRIP_Z-0.004],[-0.44,YS,GRIP_Z-0.004],0.013,P.frame()));
-rear.add(pebble(0.032,0.062,0.02,[-0.44,0,GRIP_Z+0.006],P.shell()));
-for(const s of [-1,1]) rear.add(pebble(0.011,0.013,0.005,[-0.442,s*0.024,GRIP_Z+0.023],P.pebble()));
-rear.add(ball(0.0045,[-0.442,0,GRIP_Z+0.025],P.glow()));
+rear.add(X(0, pebble(0.032,0.062,0.02,[-0.44,0,GRIP_Z+0.006],P.shell()), [0,0,0.06]));
+for(const s of [-1,1]) rear.add(X(0, pebble(0.011,0.013,0.005,[-0.442,s*0.024,GRIP_Z+0.023],P.pebble()), [0,0,0.13]));
+rear.add(X(0, ball(0.0045,[-0.442,0,GRIP_Z+0.025],P.glow()), [0,0,0.105]));
+{ const pb = IN(0, X(0, new THREE.Group(), [0,0,0.03])); rear.add(pb);                                 // button and light board
+  pb.add(rbox(0.036,0.09,0.003,0.001,[-0.44,0,GRIP_Z+0.008],P.pcb()));
+  for(const s of [-1,1]) pb.add(rbox(0.01,0.01,0.004,0.001,[-0.442,s*0.024,GRIP_Z+0.011],P.chip()));     // tactile switches
+  pb.add(rbox(0.005,0.005,0.003,0.001,[-0.442,0,GRIP_Z+0.011],P.glow()));                                // indicator LED
+  pb.add(rbox(0.008,0.014,0.004,0.001,[-0.428,-0.03,GRIP_Z+0.011],P.shell())); }                          // cable connector
 const bag = new THREE.Group();
 bag.add(rbox(0.24,0.40,0.14,0.058,[-0.17,0,0.40],P.rattan()));
 { const pts=[]; for(let k=0;k<64;k++){ const a=k/64*Math.PI*2; pts.push(V(-0.17+sq(Math.cos(a),.35)*0.108, sq(Math.sin(a),.35)*0.188, 0.468)); }
@@ -224,20 +301,27 @@ seatBack.add(rbox(0.30,0.28,0.036,0.017,[0.15,0,0],P.mattress()));              
 seatBack.add(rbox(0.095,0.17,0.032,0.0155,[0.23,0,0.033],P.pillow()));               // head pillow
 const seatExtras = new THREE.Group(); cot.add(seatExtras);                             // only shown when sitting up
 const backExtras = new THREE.Group(); seatBack.add(backExtras);
+// five-point harness, car-seat style: shoulder straps from slots in the backrest under padded covers, joined by a chest clip,
+// then down to a centre buckle with the two lap straps; a padded crotch strap comes up from the seat to meet it
+const WEB = 0.026, WT = 0.004;
 for(const s of [-1,1]){
-  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));      // padded side bolsters
-  backExtras.add(path([[0.25,s*0.06,0.021],[0.14,s*0.05,0.021],[0.02,s*0.03,0.021]],0.0055,P.leather(),16));   // shoulder straps
-  backExtras.add(rbox(0.012,0.022,0.008,0.003,[0.2,s*0.057,0.025],P.shell()));          // shoulder pads
+  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));                        // padded side bolsters
+  backExtras.add(rbox(0.008,0.034,0.006,0.002,[0.178,s*0.048,0.019],P.chip()));                              // harness slot
+  backExtras.add(strap([[0.178,s*0.048,0.022],[0.13,s*0.05,0.024],[0.07,s*0.042,0.024],[0.012,s*0.034,0.024]],WEB,WT,P.leather()));   // shoulder strap
+  backExtras.add(rbox(0.07,0.036,0.012,0.006,[0.135,s*0.05,0.03],P.body()));                                 // shoulder pad
+  seatExtras.add(strap([[COT_X+0.032,s*0.034,COT_B+0.112],[COT_X-0.01,s*0.03,COT_B+0.106],[COT_X-0.06,s*0.022,COT_B+0.107],[COT_X-0.088,s*0.014,COT_B+0.108]],WEB,WT,P.leather()));   // shoulder strap down to the buckle
+  seatExtras.add(strap([[COT_X+0.008,s*0.128,COT_B+0.1],[COT_X-0.035,s*0.085,COT_B+0.1],[COT_X-0.075,s*0.04,COT_B+0.101],[COT_X-0.092,s*0.018,COT_B+0.102]],WEB,WT,P.leather()));  // lap strap
+  seatExtras.add(rbox(0.016,0.014,0.004,0.002,[COT_X-0.09,s*0.016,COT_B+0.108],P.metal()));                 // buckle tongue
 }
-const BUCKLE = [COT_X-0.05, 0, COT_B+0.1];
-for(const s of [-1,1]){
-  seatExtras.add(path([[COT_X+0.01,s*0.03,COT_B+0.096],[COT_X-0.02,s*0.02,COT_B+0.099],[BUCKLE[0]+0.012,s*0.008,BUCKLE[2]]],0.0055,P.leather(),10));  // shoulder straps meet the buckle
-  seatExtras.add(path([[COT_X-0.005,s*0.13,COT_B+0.11],[COT_X-0.03,s*0.07,COT_B+0.1],[BUCKLE[0],s*0.012,BUCKLE[2]]],0.0055,P.leather(),12));        // lap straps
-}
-seatExtras.add(path([[COT_X-0.19,0,COT_B+0.094],[COT_X-0.12,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.002]],0.0065,P.leather(),12));             // strap between the legs
-seatExtras.add(rbox(0.03,0.036,0.012,0.005,BUCKLE,P.wood()));                                   // buckle
-seatExtras.add(pebble(0.008,0.008,0.003,[BUCKLE[0],0,BUCKLE[2]+0.007],P.pebble()));             // release button
-function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; }
+backExtras.add(rbox(0.024,0.12,0.009,0.004,[0.075,0,0.029],P.wood()));                                         // chest clip
+backExtras.add(rbox(0.014,0.03,0.004,0.002,[0.075,0,0.034],P.shell()));                                        //   its release
+const BUCKLE = [COT_X-0.105, 0, COT_B+0.11];
+seatExtras.add(strap([[COT_X-0.2,0,COT_B+0.094],[COT_X-0.16,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.004]],0.03,WT,P.leather(),[0,0,1],24));   // crotch strap
+seatExtras.add(rbox(0.04,0.05,0.014,0.006,[COT_X-0.16,0,COT_B+0.1],P.body()));                              // crotch pad
+seatExtras.add(rbox(0.036,0.044,0.013,0.006,BUCKLE,P.wood()));                                                // buckle
+seatExtras.add(rbox(0.014,0.02,0.004,0.002,[BUCKLE[0]-0.004,0,BUCKLE[2]+0.007],P.leather()));               // release button
+function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; if(blanket) blanket.visible = !on; }   // the knit blanket is for the carrycot; it comes off when the child sits up
+let blanket;
 seatPose(0);
 { const lg = mesh(new THREE.PlaneGeometry(0.15,0.0375), P.emboss()); lg.castShadow = false;
   lg.rotation.x = Math.PI/2; lg.position.set(COT_X-0.17,-0.1845,COT_B+0.118); cot.add(lg); }
@@ -251,13 +335,14 @@ for(const s of [-1,1]){ cot.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,COT_B
       pos.push(x, p.y - wav, p.z + end*.6 + (Math.sin(fx*Math.PI*3+1)*0.002)); uv.push(fx*2.2, f*3.2); } }
   for(let i=0;i<NX;i++) for(let j=0;j<NP;j++){ const a=i*(NP+1)+j; idx.push(a,a+NP+1,a+1, a+1,a+NP+1,a+NP+2); }
   const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals(); cot.add(mesh(g,P.knit())); }
-cot.add(path([[COT_X-0.27,-0.19,RIM+0.012],[COT_X-0.275,-0.1,RIM+0.06],[COT_X-0.28,0,RIM+0.074],[COT_X-0.275,0.1,RIM+0.06],[COT_X-0.27,0.19,RIM+0.012]],0.011,P.wood(),60));
-for(const s of [-1,1]) cot.add(rbox(0.04,0.03,0.05,0.013,[COT_X-0.27,s*0.19,RIM+0.006],P.leather()));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals(); blanket = mesh(g,P.knit()); cot.add(blanket); }
+const toyBar = new THREE.Group(); cot.add(toyBar);
+toyBar.add(path([[COT_X-0.27,-0.19,RIM+0.012],[COT_X-0.275,-0.1,RIM+0.06],[COT_X-0.28,0,RIM+0.074],[COT_X-0.275,0.1,RIM+0.06],[COT_X-0.27,0.19,RIM+0.012]],0.011,P.wood(),60));
+for(const s of [-1,1]) toyBar.add(rbox(0.04,0.03,0.05,0.013,[COT_X-0.27,s*0.19,RIM+0.006],P.leather()));
 { const RX = COT_X-0.28, top = RIM+0.063;
-  cot.add(rod([RX,0,top],[RX,0,top-0.026],0.0016,P.shell()));
+  toyBar.add(rod([RX,0,top],[RX,0,top-0.026],0.0016,P.shell()));
   [['#bcd2e2',0.042],['#eadba6',0.031],['#b9c6a8',0.02]].forEach(([c,r])=>{
-    const m = mesh(new THREE.TorusGeometry(r,0.0055,14,40,Math.PI).rotateX(Math.PI/2).rotateZ(Math.PI/2),P.felt(c)); m.position.set(RX,0,top-0.076); cot.add(m); }); }
+    const m = mesh(new THREE.TorusGeometry(r,0.0055,14,40,Math.PI).rotateX(Math.PI/2).rotateZ(Math.PI/2),P.felt(c)); m.position.set(RX,0,top-0.076); toyBar.add(m); }); }
 const SCAL = 0.1, NSC = 7, al0 = th => -SCAL*Math.pow(Math.abs(Math.sin(NSC*th)),0.7);
 function hoodGeo(rx,ry,rz,o={}){
   const {scal=true, a0=0, a1=Math.PI/2*0.98, t0=0, t1=Math.PI, U=96, A=26} = o;
@@ -288,9 +373,15 @@ const EXT = 0.0995, legAng = (dx,dz)=>Math.atan2(dz,dx), TG_ARM = [-0.06,0.21];
 const tGrip = new THREE.Group(); tGrip.position.set(0.30,0,0.285);
 for(const s of [-1,1]) tGrip.add(capsule([0,s*0.255,0],[TG_ARM[0],s*0.245,TG_ARM[1]],0.012,P.frame()));
 tGrip.add(capsule([TG_ARM[0],-0.245,TG_ARM[1]],[TG_ARM[0],0.245,TG_ARM[1]],0.011,P.frame()));
-tGrip.add(capsule([TG_ARM[0],-0.13,TG_ARM[1]],[TG_ARM[0],0.13,TG_ARM[1]],0.021,P.leather()));
-for(const s of [-1,1]) tGrip.add(pebble(0.024,0.014,0.024,[TG_ARM[0],s*0.158,TG_ARM[1]],P.wood()));
-front.add(tGrip);
+const tgCover = X(4, new THREE.Group(), [0,0,0.09]); tGrip.add(tgCover);
+tgCover.add(capsule([TG_ARM[0],-0.13,TG_ARM[1]],[TG_ARM[0],0.13,TG_ARM[1]],0.021,P.leather()));
+for(const s of [-1,1]) tgCover.add(pebble(0.024,0.014,0.024,[TG_ARM[0],s*0.158,TG_ARM[1]],P.wood()));
+{ const fs = IN(4, new THREE.Group()); tGrip.add(fs);       // proposed grip sensing for the child
+  fs.add(capsule([TG_ARM[0],-0.12,TG_ARM[1]],[TG_ARM[0],0.12,TG_ARM[1]],0.0165,P.pebble()));
+  for(const y of [-0.08,0,0.08]){ const r = mesh(new THREE.TorusGeometry(0.0168,0.0015,10,40).rotateX(Math.PI/2), P.shell()); r.position.set(TG_ARM[0],y,TG_ARM[1]); fs.add(r); }
+  fs.add(rbox(0.008,0.06,0.005,0.002,[TG_ARM[0],-0.03,TG_ARM[1]+0.017],P.metal()));
+  for(const y of [-0.045,-0.015]) fs.add(rbox(0.007,0.008,0.0015,0.0005,[TG_ARM[0],y,TG_ARM[1]+0.0205],P.copper())); }
+front.add(X(4, tGrip, [0.05,0,0.16]));
 const TG_FOLD = legAng(...TG_ARM) - legAng(-0.3,0.115);
 rear.add(pebble(0.02,0.036,0.015,[-0.425,0,GRIP_Z-0.03],P.shell()));
 rear.add(ball(0.0038,[-0.408,0,GRIP_Z-0.036],P.glow()));
@@ -313,6 +404,31 @@ for(const [x,y,len,ang] of [[0.17,-0.045,0.11,0.08],[0.11,0.045,0.11,-0.08],[-0.
   const m = new THREE.Mesh(new THREE.CircleGeometry(.5,28), footMat); m.scale.set(len,len*.42,1); m.position.set(x,y,0.008); m.rotation.z=ang; feet.add(m); }
 const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.35,0.95), new THREE.MeshBasicMaterial({color:0x5a4434,alphaMap:blob,transparent:true,opacity:.32,depthWrite:false}));
 contact.position.z = 0.007; scene.add(contact);
+
+// ---------- wiring harness: signal (slate) and power (copper) cables routed inside the frame tubes ----------
+const DATA = '#3f5866', POWER = '#b0703f';
+const wire = (pts,c,r=0.003)=>{ const m = path(pts,r,M({color:c,roughness:.45,clearcoat:.4}),90); m.castShadow = false; return m; };
+const harnessG = IN([0,3,4], new THREE.Group()); rear.add(harnessG);   // around the grips (shown with the grips and with the chassis)
+const harnessR = IN([0,3,4], new THREE.Group()); rear.add(harnessR);        // down the frame to the rear wheels
+const harnessF = IN([0,3,4], new THREE.Group()); front.add(harnessF);       // forward to the controller
+for(const s of [-1,1]){
+  const o = (pts,dy,dz)=>pts.map(([x,y,z])=>[x,y+s*dy,z+dz]);
+  // grip sensor down the handle tube to the hub joint
+  harnessG.add(wire([[-0.5,s*YS,GRIP_Z+0.014],[-0.47,s*YS,GRIP_Z-0.004],[-0.432,s*YS,0.826],[-0.405,s*YS,0.773],[-0.335,s*YS,0.643]], DATA));
+  harnessR.add(wire([[-0.335,s*YS,0.643],[-0.2,s*YS,0.503],[-0.07,s*YS,0.432],[0,s*YS,HUB]], DATA));
+  harnessG.add(wire([[-0.447,s*YS,GRIP_Z-0.007],[-0.444,s*YS,GRIP_Z-0.003],[-0.436,s*YS,0.832],[-0.432,s*YS,0.826]], DATA, 0.0022));   // lever FSR up into the handle tube
+  // hub joint down the rear leg: power to the brake actuator, signal from the wheel encoder
+  const leg = [[0,s*YS,HUB],[-0.12,s*0.276,0.33],[-0.25,s*0.282,0.26],[-WB+0.02,s*0.296,0.118]];
+  harnessR.add(wire([...o(leg,0,0.004),[-WB+0.03,s*(TRK-0.022),0.158]], POWER));
+  harnessR.add(wire([...o(leg,0.004,-0.004),[-WB,s*(TRK-0.012),0.142]], DATA));
+  // hub joint along the front tube to the controller
+  const fr = [[0,s*YS,HUB],[0.1,s*0.29,0.36],[0.2,s*0.288,0.318],[0.24,s*0.16,0.264],[0.24,s*0.03,0.252]];
+  harnessF.add(wire(o(fr,0,0.003), DATA)); harnessF.add(wire(o(fr,0.004,-0.003), POWER));
+}
+harnessG.add(wire([[-0.428,-0.03,GRIP_Z+0.008],[-0.44,-0.1,GRIP_Z-0.003],[-0.44,-YS+0.012,GRIP_Z-0.003],[-0.432,-YS+0.004,0.835],[-0.405,-YS+0.004,0.775]], DATA, 0.0025));   // button pod
+{ const tw = IN(4, new THREE.Group()); tGrip.add(tw);               // child grip sensor down its arm to the pivot
+  tw.add(wire([[TG_ARM[0],-0.03,TG_ARM[1]+0.012],[TG_ARM[0],0.235,TG_ARM[1]],[TG_ARM[0]*0.5,0.25,TG_ARM[1]*0.5],[0,0.255,0]], DATA, 0.0025));
+  front.add(IN(4, wire([[0.30,0.255,0.285],[0.29,0.2,0.27],[0.26,0.08,0.256],[0.245,0.03,0.25]], DATA, 0.0025))); }
 
 // ---------- fades and the transformation ----------
 for(const g of [cot, sleeves]) g.traverse(n=>{ if(n.material) n.material = n.material.clone(); });
@@ -339,14 +455,93 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(0.034,0.041,48), ringMat), do
 const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.034,0.038,48), ringMat.clone());
 ring.renderOrder = ring2.renderOrder = dot.renderOrder = 10; beacon.add(ring, ring2, dot);
 
+// ---------- exploded-view labels: a dot on the part, a short leader line, the name ----------
+// L(chapter, parent group, point at rest in the parent's frame, the part's explode offset, name, detail)
+const LBL = [];
+const L = (c,parent,at,d,text,sub='')=>LBL.push({c,parent,at:V(...at),d:V(...d),text,sub});
+L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[-0.15,0,0],'Cushioned grip');
+L(0, rear,[-0.499,-YS,GRIP_Z-0.019],[-0.075,0,0],'Force-sensing sleeve','Proposed');
+L(0, rear,[-0.499,-YS,GRIP_Z+0.022],[0,0,0],'Load cell','Force through the handlebar');
+L(0, rear,[-0.49,-YS,GRIP_Z-0.0545],[0,0,-0.125],'Force-sensing resistor strip','Thin film along the lever, reads squeeze');
+L(0, rear,[-0.405,-YS,0.773],[0,0,0],'Sensor wiring','Routed inside the frame');
+L(0, rear,[-0.49,-YS,GRIP_Z-0.046],[0,0,-0.08],'Release-to-brake lever','Mechanical, works without power');
+L(0, rear,[-0.442,0.024,GRIP_Z+0.028],[0,0,0.13],'Two tactile buttons');
+L(0, rear,[-0.442,0,GRIP_Z+0.011],[0,0,0.03],'Button and light board','Switches and an indicator LED');
+L(3, rear,[-WB,-(TRK+0.006),0.142],[0,-0.13,0],'Magnetic encoder ring');
+L(3, rear,[-WB,-(TRK-0.012),0.147],[0,0,0],'Hall-effect sensor','Reads wheel speed');
+L(3, rear,[-WB,-(TRK-0.004),0.055],[0,-0.07,0],'Mechanical brake','On all four wheels');
+L(3, rear,[-WB+0.04,-(TRK-0.022),0.17],[0,0,0.04],'Brake motor and gearbox','Proposed actuator');
+L(3, rear,[-0.25,-0.282,0.26],[0,0,0],'Wiring harness','Power and signal, inside the frame');
+L(3, front,[0.255,0,0.263],[0.02,-0.5,0.24],'Protective enclosure');
+L(3, front,[0.255,0.05,0.265],[0.02,-0.5,0.15],'Battery management board');
+L(3, front,[0.255,0.06,0.249],[0.02,-0.5,0.08],'Battery cells','Removable pack, 4–6 h target');
+L(3, front,[0.255,-0.02,0.243],[0.2,-0.82,-0.05],'Microcontroller');
+L(3, front,[0.24,0.03,0.243],[0.2,-0.82,-0.05],'Inertial sensor (IMU)');
+L(3, front,[0.27,0.06,0.243],[0.2,-0.82,-0.05],'Brake motor drivers');
+L(4, tGrip,[TG_ARM[0],-0.06,TG_ARM[1]+0.021],[0,0,0.09],'Child-height grip','Proposed 49 cm');
+L(4, tGrip,[TG_ARM[0],-0.03,TG_ARM[1]+0.02],[0,0,0],'Load cell','Proposed grip sensing for the child');
+L(4, front,[0.29,0.2,0.27],[0,0,0],'Sensor wiring','To the controller');
+L(4, rear,[0,-YS,HUB],[0,0,0],'Extending frame','Wheelbase 93 → 113 cm');
+const xl = document.createElement('div'); xl.id = 'xl'; xl.setAttribute('aria-hidden','true');
+const svgNS = 'http://www.w3.org/2000/svg', xsvg = document.createElementNS(svgNS,'svg'); xl.append(xsvg);
+canvas.after(xl);
+for(const l of LBL){
+  l.line = document.createElementNS(svgNS,'line'); l.dot = document.createElementNS(svgNS,'circle'); l.dot.setAttribute('r','3.5'); xsvg.append(l.line, l.dot);
+  l.el = document.createElement('div'); l.el.className = 'xlbl'; l.el.innerHTML = `<b>${l.text}</b>${l.sub?`<small>${l.sub}</small>`:''}`; xl.append(l.el);
+}
+const EX = [0,0,0,0,0];
+function explode(){
+  for(const e of XP) e.o.position.copy(e.base);
+  for(const e of XP) if(EX[e.c] > 0) e.o.position.addScaledVector(e.d, ease(EX[e.c]));
+  for(const e of INNER) e.o.visible = e.cs.some(c=>EX[c] > 0.002);
+  // the frame turns see-through in the technical views so the wiring inside it shows
+  const xa = ease(Math.max(EX[0],EX[3],EX[4])), op = 1-0.74*xa, see = xa > 0.002;
+  for(const m of XR){ if(m.transparent !== see){ m.transparent = see; m.needsUpdate = true; } m.opacity = op; m.depthWrite = !see; }
+}
+const P3 = new THREE.Vector3(), C3 = new THREE.Vector3();
+function placeLabels(){
+  scene.updateMatrixWorld();
+  const w = innerWidth, h = innerHeight, reach = w<600 ? 34 : 58, shown = [];
+  C3.copy(lookAt).project(camera); const cx = (C3.x+1)/2*w, cy = (1-C3.y)/2*h;
+  for(const l of LBL){
+    const op = Math.min(1, Math.max(0, (EX[l.c]-0.45)/0.3));
+    if(op <= 0){ if(l.on){ l.el.style.opacity = 0; l.line.style.opacity = l.dot.style.opacity = 0; l.on = false; } continue; }
+    l.on = true; l.op = op;
+    P3.copy(l.at).addScaledVector(l.d, ease(EX[l.c])); l.parent.localToWorld(P3); P3.project(camera);
+    l.x = (P3.x+1)/2*w; l.y = (1-P3.y)/2*h;
+    let dx = l.x-cx, dy = (l.y-cy)*0.55; const n = Math.hypot(dx,dy) || 1; dx/=n; dy/=n;
+    l.right = dx >= 0; l.lx = l.x+dx*reach; l.ly = l.y+dy*reach; l.bh = l.el.offsetHeight; l.bw = l.el.offsetWidth;
+    shown.push(l);
+  }
+  // keep labels on the same side from overlapping: walk down the list and push each one clear of the last
+  for(const side of [true,false]){
+    const col = shown.filter(l=>l.right===side).sort((a,b)=>a.ly-b.ly);
+    for(let k=1;k<col.length;k++){ const a = col[k-1], b = col[k], min = a.ly + (a.bh+b.bh)/2 + 4;
+      const overlapX = side ? Math.abs(a.lx-b.lx) < Math.max(a.bw,b.bw) : Math.abs(a.lx-b.lx) < Math.max(a.bw,b.bw);
+      if(overlapX && b.ly < min) b.ly = min; }
+  }
+  for(const l of shown){
+    l.line.setAttribute('x1',l.x); l.line.setAttribute('y1',l.y); l.line.setAttribute('x2',l.lx); l.line.setAttribute('y2',l.ly);
+    l.dot.setAttribute('cx',l.x); l.dot.setAttribute('cy',l.y);
+    const left = Math.min(w-l.bw-6, Math.max(6, l.right ? l.lx+6 : l.lx-6-l.bw));   // keep the label on screen
+    l.el.style.transform = `translate(${left}px,${l.ly}px) translateY(-50%)`;
+    l.el.style.textAlign = l.right ? 'left' : 'right';
+    l.el.style.opacity = l.op; l.line.style.opacity = l.dot.style.opacity = l.op;
+  }
+}
+
 // ---------- camera keys: hero, then one per chapter (p: camera, t: look-at, m: mode 0→1, b: beacon) ----------
+// each chapter has two stops: the zoom, then its exploded view (x: which chapter's parts slide apart)
 const K = [
   {p:[2.05,-2.4,1.3], t:[0,0,0.42], m:0},
   {p:[-1.25,-1.15,1.3], t:[-0.46,-0.12,0.78], m:0, b:[-0.5,-0.27,0.86]},   // steady for them: grips
+  {p:[-0.78,-1.62,1.3], t:[-0.52,-0.1,0.88], m:0, x:0},                     //   exploded: grip covers, sensors, button pod
   {p:[-1.35,-0.55,1.45], t:[0.05,0,0.66], m:0, b:[0.02,0,0.74]},          // snug for the baby: carrycot
   {p:[-1.25,-1.05,1.15], t:[0.02,0,0.7], m:0, st:1, b:[0.0,-0.1,0.66]},   // sitting up: the seat replaces the carrycot
   {p:[0.0,-3.25,0.55], t:[-0.02,0,0.43], m:0, st:1},                       // safe anywhere: side view of the stance
+  {p:[1.8,-2.2,1.1], t:[-0.08,-0.36,0.3], m:0, st:1, x:3},              //   exploded: battery, controller, brakes, encoders
   {p:[2.05,-2.25,1.55], t:[-0.08,0,0.42], m:1, st:1},                            // it grows up: walk-inside mode
+  {p:[1.75,-1.85,1.45], t:[0.12,0,0.5], m:1, st:1, x:4},                   //   exploded: child grip and its sensing
   {p:[2.45,-3.19,1.42], t:[-0.3,-0.29,0.42], m:0},                                   // evidence: back to stroller, beside the 0% vs 76% stat
 ];
 // hero toggle: preview walk-inside mode without scrolling
@@ -388,6 +583,11 @@ function frame(now){
   heroS = reduce ? heroSTarget : heroS + Math.sign(heroSTarget-heroS)*Math.min(Math.abs(heroSTarget-heroS), dt/1.2);
   const sa = a.st||0, sb = b.st||0, seatScroll = sa + (sb-sa)*f, S = heroS*(1-h) + seatScroll*h;
   if(Math.abs(mode-lastMode) > 1e-4 || Math.abs(S-lastSeat) > 1e-4){ pose(mode, S); lastMode = mode; lastSeat = S; }
+  // exploded views: the camera arrives first, then the parts slide apart (and back together on the way out)
+  const g = smooth(Math.min(1,Math.max(0,(cur-i)*1.6-0.4)));
+  let moved = false;
+  for(let c=0;c<EX.length;c++){ const v = (a.x===c?1-g:0) + (b.x===c?g:0); if(Math.abs(v-EX[c])>1e-4){ EX[c] = v; moved = true; } }
+  if(moved) explode();
   const n = Math.round(cur), kb = K[Math.min(K.length-1,n)].b, d = Math.abs(cur-n);
   const op = kb ? Math.max(0, 1-d*3.2) : 0;
   if(kb) beacon.position.set(...kb);
@@ -399,6 +599,7 @@ function frame(now){
   const spot = anchors[anchors.length-1].getBoundingClientRect(), past = innerHeight/2 - (spot.top + spot.height/2);
   canvas.style.opacity = Math.max(0, Math.min(1, 1 - past/(innerHeight*0.35))).toFixed(3);
   renderer.render(scene,camera);
+  placeLabels();
   requestAnimationFrame(frame);
 }
 function resize(){

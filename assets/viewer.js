@@ -155,6 +155,19 @@ function sleeve(pts, t0, t1, rMax, mat, n=0.28){
   geo.computeVertexNormals(); return mesh(geo,mat);
 }
 const sq = (v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);
+// flat webbing: a w×t rectangle swept along a curve, lying on a surface whose normal is N
+function strap(pts, w, t, mat, N=[0,0,1], n=48){
+  const c = new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'centripetal'), Nv = V(...N), pos=[], uv=[], idx=[];
+  const ring = [];
+  for(let i=0;i<=n;i++){ const p = c.getPointAt(i/n), T = c.getTangentAt(i/n), B = T.clone().cross(Nv).normalize(), Nn = B.clone().cross(T).normalize();
+    const a = B.clone().multiplyScalar(w/2), b = Nn.clone().multiplyScalar(t/2);
+    ring.push([p.clone().add(a).add(b), p.clone().sub(a).add(b), p.clone().sub(a).sub(b), p.clone().add(a).sub(b)]); }
+  for(let k=0;k<4;k++){ const base = pos.length/3;
+    for(let i=0;i<=n;i++){ const A = ring[i][k], B2 = ring[i][(k+1)%4]; pos.push(A.x,A.y,A.z, B2.x,B2.y,B2.z); uv.push(i/n*4,0, i/n*4,1); }
+    for(let i=0;i<n;i++){ const q = base+i*2; idx.push(q,q+2,q+1, q+1,q+2,q+3); } }
+  const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.computeVertexNormals(); return mesh(g, mat);
+}
 
 // chunky friendly wheel: fat rounded tyre, soft hub cap flush with the tyre wall, no spokes
 function wheel(R, w){
@@ -291,20 +304,27 @@ seatBack.add(rbox(0.30,0.28,0.036,0.017,[0.15,0,0],P.mattress()));              
 seatBack.add(rbox(0.095,0.17,0.032,0.0155,[0.23,0,0.033],P.pillow()));               // head pillow
 const seatExtras = new THREE.Group(); cot.add(seatExtras);                             // only shown when sitting up
 const backExtras = new THREE.Group(); seatBack.add(backExtras);
+// five-point harness, car-seat style: shoulder straps from slots in the backrest under padded covers, joined by a chest clip,
+// then down to a centre buckle with the two lap straps; a padded crotch strap comes up from the seat to meet it
+const WEB = 0.026, WT = 0.004;
 for(const s of [-1,1]){
-  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));      // padded side bolsters
-  backExtras.add(path([[0.25,s*0.06,0.021],[0.14,s*0.05,0.021],[0.02,s*0.03,0.021]],0.0055,P.leather(),16));   // shoulder straps
-  backExtras.add(rbox(0.012,0.022,0.008,0.003,[0.2,s*0.057,0.025],P.shell()));          // shoulder pads
+  backExtras.add(capsule([0.09,s*0.122,0.036],[0.27,s*0.122,0.036],0.022,P.body()));                        // padded side bolsters
+  backExtras.add(rbox(0.008,0.034,0.006,0.002,[0.178,s*0.048,0.019],P.tire()));                              // harness slot
+  backExtras.add(strap([[0.178,s*0.048,0.022],[0.13,s*0.05,0.024],[0.07,s*0.042,0.024],[0.012,s*0.034,0.024]],WEB,WT,P.leather()));   // shoulder strap
+  backExtras.add(rbox(0.07,0.036,0.012,0.006,[0.135,s*0.05,0.03],P.body()));                                 // shoulder pad
+  seatExtras.add(strap([[COT_X+0.032,s*0.034,COT_B+0.112],[COT_X-0.01,s*0.03,COT_B+0.106],[COT_X-0.06,s*0.022,COT_B+0.107],[COT_X-0.088,s*0.014,COT_B+0.108]],WEB,WT,P.leather()));   // shoulder strap down to the buckle
+  seatExtras.add(strap([[COT_X+0.008,s*0.128,COT_B+0.1],[COT_X-0.035,s*0.085,COT_B+0.1],[COT_X-0.075,s*0.04,COT_B+0.101],[COT_X-0.092,s*0.018,COT_B+0.102]],WEB,WT,P.leather()));  // lap strap
+  seatExtras.add(rbox(0.016,0.014,0.004,0.002,[COT_X-0.09,s*0.016,COT_B+0.108],P.frame()));                 // buckle tongue
 }
-const BUCKLE = [COT_X-0.05, 0, COT_B+0.1];
-for(const s of [-1,1]){
-  seatExtras.add(path([[COT_X+0.01,s*0.03,COT_B+0.096],[COT_X-0.02,s*0.02,COT_B+0.099],[BUCKLE[0]+0.012,s*0.008,BUCKLE[2]]],0.0055,P.leather(),10));  // shoulder straps meet the buckle
-  seatExtras.add(path([[COT_X-0.005,s*0.13,COT_B+0.11],[COT_X-0.03,s*0.07,COT_B+0.1],[BUCKLE[0],s*0.012,BUCKLE[2]]],0.0055,P.leather(),12));        // lap straps
-}
-seatExtras.add(path([[COT_X-0.19,0,COT_B+0.094],[COT_X-0.12,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.002]],0.0065,P.leather(),12));             // strap between the legs
-seatExtras.add(rbox(0.03,0.036,0.012,0.005,BUCKLE,P.wood()));                                   // buckle
-seatExtras.add(pebble(0.008,0.008,0.003,[BUCKLE[0],0,BUCKLE[2]+0.007],P.pebble()));             // release button
-function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; }
+backExtras.add(rbox(0.024,0.12,0.009,0.004,[0.075,0,0.029],P.wood()));                                         // chest clip
+backExtras.add(rbox(0.014,0.03,0.004,0.002,[0.075,0,0.034],P.shell()));                                        //   its release
+const BUCKLE = [COT_X-0.105, 0, COT_B+0.11];
+seatExtras.add(strap([[COT_X-0.2,0,COT_B+0.094],[COT_X-0.16,0,COT_B+0.097],[BUCKLE[0]-0.012,0,BUCKLE[2]-0.004]],0.03,WT,P.leather(),[0,0,1],24));   // crotch strap
+seatExtras.add(rbox(0.04,0.05,0.014,0.006,[COT_X-0.16,0,COT_B+0.1],P.body()));                              // crotch pad
+seatExtras.add(rbox(0.036,0.044,0.013,0.006,BUCKLE,P.wood()));                                                // buckle
+seatExtras.add(rbox(0.014,0.02,0.004,0.002,[BUCKLE[0]-0.004,0,BUCKLE[2]+0.007],P.leather()));               // release button
+function seatPose(S){ seatBack.rotation.y = -0.8*S; const on = S>0.25; seatExtras.visible = on; backExtras.visible = on; if(blanket) blanket.visible = !on; }   // the knit blanket is for the carrycot; it comes off when the child sits up
+let blanket;
 seatPose(0);
 // tone-on-tone embossed wordmark on the near side
 { const lg = mesh(new THREE.PlaneGeometry(0.15,0.0375), P.emboss()); lg.castShadow = false;
@@ -322,7 +342,7 @@ for(const s of [-1,1]){ cot.add(path([[0,s*(YS-0.03),HUB+0.02],[0.01,s*0.2,COT_B
       pos.push(x, p.y - wav, p.z + end*.6 + (Math.sin(fx*Math.PI*3+1)*0.002)); uv.push(fx*2.2, f*3.2); } }
   for(let i=0;i<NX;i++) for(let j=0;j<NP;j++){ const a=i*(NP+1)+j; idx.push(a,a+NP+1,a+1, a+1,a+NP+1,a+NP+2); }
   const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals(); cot.add(mesh(g,P.knit())); }
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals(); blanket = mesh(g,P.knit()); cot.add(blanket); }
 // wooden bumper bar with leather clips and a felt rainbow
 cot.add(path([[COT_X-0.27,-0.19,RIM+0.012],[COT_X-0.275,-0.1,RIM+0.06],[COT_X-0.28,0,RIM+0.074],[COT_X-0.275,0.1,RIM+0.06],[COT_X-0.27,0.19,RIM+0.012]],0.011,P.wood(),60));
 for(const s of [-1,1]) cot.add(rbox(0.04,0.03,0.05,0.013,[COT_X-0.27,s*0.19,RIM+0.006],P.leather()));
