@@ -611,8 +611,10 @@ const K = [
 ];
 // hero toggle: preview walk-inside mode without scrolling
 let heroT = 0, heroTarget = 0, heroS = 0, heroSTarget = 0;
+// "Discovering the world": swing round to the grandparent's side so the raised seat faces you
+let heroV = 0, heroVTarget = 0; const HERO_SPIN = -Math.PI/2;
 const modeBtns = [...document.querySelectorAll('.mode')];
-modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0);
+modeBtns.forEach(b=>b.addEventListener('click',()=>{ heroTarget = +b.dataset.mode; heroSTarget = +(b.dataset.seat||0); heroVTarget = (+b.dataset.mode===0 && heroSTarget===1) ? 1 : 0;
   modeBtns.forEach(x=>x.setAttribute('aria-pressed', x===b)); }));
 window.kinfoldGL = true;
 const anchors = [...document.querySelectorAll('.stop'), document.getElementById('model-spot')];
@@ -638,7 +640,9 @@ function frame(now){
   const i = Math.min(K.length-2, Math.floor(cur)), f = smooth(Math.min(1,Math.max(0,cur-i))), a = K[i], b = K[i+1];
   lookAt.set(...A3(a.t,b.t,f));
   let daz = b.s.az-a.s.az; if(daz>Math.PI) daz-=2*Math.PI; if(daz<-Math.PI) daz+=2*Math.PI;
-  const r = a.s.r*Math.pow(b.s.r/a.s.r,f), az = a.s.az+daz*f, el = a.s.el+(b.s.el-a.s.el)*f, lift = Math.sin(Math.PI*f)*0.12*Math.min(1,Math.abs(daz));
+  heroV = reduce ? heroVTarget : heroV + Math.sign(heroVTarget-heroV)*Math.min(Math.abs(heroVTarget-heroV), dt/1.6);
+  const hv = smooth(heroV)*(1-Math.min(1,Math.max(0,cur)));
+  const r = a.s.r*Math.pow(b.s.r/a.s.r,f), az = a.s.az+daz*f+HERO_SPIN*hv, el = a.s.el+(b.s.el-a.s.el)*f+0.14*hv, lift = Math.sin(Math.PI*f)*0.12*Math.min(1,Math.abs(daz));
   camera.position.set(lookAt.x+r*Math.cos(el+lift)*Math.cos(az), lookAt.y+r*Math.cos(el+lift)*Math.sin(az), lookAt.z+r*Math.sin(el+lift));
   camera.lookAt(lookAt);
   const scrolled = a.m + (b.m-a.m)*Math.min(1,Math.max(0,(cur-i)*1.15-0.08));
